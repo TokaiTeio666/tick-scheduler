@@ -286,11 +286,19 @@ promtool check config deploy/observability/prometheus/prometheus.yml
 
 ### 发布（`.github/workflows/release.yml`）
 
-推送 `v*` tag → Buildx 构建多阶段 `Dockerfile`（golang:1.27 → alpine，非 root 10001，含 scheduler/worker/migrate）→ 推送 `ghcr.io/tokaiteio666/tick-scheduler:<tag>`（如 `:v0.1.1`）与 `:sha-<7 位短 SHA>`。
+推送 `v*` tag → Buildx 构建多阶段 `Dockerfile`（golang:1.27 → alpine，非 root 10001，含 scheduler/worker/migrate）→ 推送 `ghcr.io/tokaiteio666/tick-scheduler:<tag>`（如 `:v0.1.1`）、`:sha-<7 位短 SHA>`（如 `:sha-3e83a6a`）与 `:latest`。
 
 ```bash
 git tag v0.1.1 && git push origin v0.1.1
 ```
+
+**已验证记录（2026-12-28）**
+
+| 项 | 结果 |
+|---|---|
+| CI（`main` @ `3e83a6a`） | 4 个 job 全绿：vet+unit、race、integration（PG15 + etcd v3.5.17）、manifests（kustomize/promtool/dashboards）— run [#52253883862](https://github.com/TokaiTeio666/tick-scheduler/actions/runs/52253883862) |
+| 首轮 CI | 暴露脚本缺少可执行位（`./scripts/ci/validate-dashboards.sh: Permission denied`），在 `0e95abd` 修复 |
+| Release（tag `v0.1.1`） | run [#52253893450](https://github.com/TokaiTeio666/tick-scheduler/actions/runs/52253893450) 成功；镜像 `ghcr.io/tokaiteio666/tick-scheduler:v0.1.1` / `:sha-3e83a6a` / `:latest`，digest `sha256:5a35619a588b6c157c708fd3eb273cf29b62fe946a0974620a48ac2f6d0ddb70` |
 
 ### Kustomize / Argo CD
 
@@ -309,7 +317,8 @@ kustomize build deploy/kustomize/overlays/prod | less
 - **DB 连接串**：多主机 failover 必须加 `connect_timeout=3`，否则连接失败的主库会卡住约 2 分钟（见 §7 实测）。示例：
   `postgres://user:pass@pg-primary:5432,pg-replica:5432/tick?sslmode=require&target_session_attrs=read-write&connect_timeout=3`
 - 迁移 Job 使用 advisory lock，多副本并发执行安全。
-- 生产环境为同步复制；且应确保 `TICK_ELECTION_TTL`、Worker `TICK_WORKER_LEASE_TTL` 与 `TICK_ACK_TIMEOUT` 满足：`ack_timeout + timeout_ms > lease_ttl`，否则 Worker 宕机时执行超时可能先于租约过期触发（演练 02 中正是因为 6s 超时 < 租约过期而改为 10s）。
+- 生产环境为同步复制。
+- Worker 宕机后的重试只会派给「注册表里仍存活」的 Worker，因此任务的 `timeout_ms` 应明显大于 `TICK_WORKER_LEASE_TTL`（留出 etcd 租约过期 + Leader 收到 Watch 删除事件的时间）：演练 02 中 `timeout_ms=6000` 与 5s 租约过近，执行超时先于死 Worker 被移出注册表，重试又派给了已死的 `worker-a`；调整为 `10000` 后，attempt 2 由存活的 `worker-b` 执行。
 
 ---
 
