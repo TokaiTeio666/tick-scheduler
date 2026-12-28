@@ -1,7 +1,7 @@
 // Package registry maintains the in-memory table of healthy workers from
-// etcd: an initial Get snapshot at revision R followed by Watch(rev=R+1), so
-// there is no gap and no overlap between snapshot and events. When the watch
-// is compacted or broken, the registry performs a full resync.
+// etcd: an initial Get snapshot at revision R followed by Watch(WithRev(R)).
+// start_revision is inclusive, so R's event may replay once; PUT/DELETE are
+// idempotent (no gap, no harm). On compaction or broken watch, it resyncs.
 package registry
 
 import (
@@ -118,7 +118,7 @@ func (r *Registry) Run(ctx context.Context) error {
 		rev := resp.Header.Revision
 		r.logger.Info("registry snapshot loaded", "revision", rev, "workers", len(snapshot))
 
-		// Watch from rev+1: events after the snapshot, with no gap or overlap.
+		// Watch from R (WithRev is inclusive): R's event may replay once; PUT/DELETE are idempotent.
 		wch := r.watchFn(ctx, rev)
 		resync := false
 		for !resync {

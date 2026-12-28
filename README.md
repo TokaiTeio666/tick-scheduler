@@ -2,7 +2,7 @@
 
 分布式定时任务调度系统：**Scheduler（多副本、etcd 选主）+ Worker（gRPC 回调执行）+ PostgreSQL（唯一事实来源）**，支持失败重试与退避、Leader 故障切换、宕机回收、重复投递防护和完整的故障演练 / 性能基线 / 可观测性 / GitOps 交付。
 
-> 设计文档（简历要点 → 落地设计）：[SKELETON.md](SKELETON.md)
+> 设计文档（简历要点 → 落地设计）：[SKELETON.md](SKELETON.md)；面试备考拆解与学习路线：[docs/README.md](docs/README.md)
 
 ---
 
@@ -72,7 +72,7 @@ deploy/
 hack/
   callback-server.py              可控回调服务（/ok /fail /slow /slow-once /stats）
   drills/                         4 个故障演练脚本 + lib.sh + 证据
-  bench/                          物化性能压测工具与结果
+  bench/results/                  物化压测结果（压测源码在 test/bench/materialize）
 scripts/ci/                       Dashboard 静态校验
 test/{integration,bench}          集成测试（真实 PG + etcd）与基准
 .github/workflows/{ci,release}.yml
@@ -97,7 +97,7 @@ curl -sS -X POST http://127.0.0.1:18081/v1/schedules \
     "name": "demo-every-5s",
     "kind": "cron",
     "timezone": "Asia/Shanghai",
-    "cron_expr": "*/5 * * * * *",
+    "cron_expr": "@every 5s",
     "callback": {"method": "POST", "url": "http://callback:18080/ok"},
     "timeout_ms": 5000,
     "max_attempts": 3,
@@ -117,7 +117,7 @@ docker compose -f deploy/compose/docker-compose.yml down -v
 ```
 
 > 回调 URL 在 compose 内部用容器名 `http://callback:18080/...`；从宿主机直接访问用 `http://127.0.0.1:18080/...`。
-> cron 表达式支持 5 段（分 时 日 月 周）以及带秒的 6 段（如 `@every 1s`、`*/5 * * * * *`）。
+> cron 表达式支持标准 5 段（分 时 日 月 周）以及描述符（如 `@every 1s`、`@hourly`）；不支持含秒的 6 段表达式（每 5 秒触发请用 `@every 5s`）。
 
 ### 本地直接跑二进制
 
@@ -137,7 +137,7 @@ export TICK_ETCD_ENDPOINTS='127.0.0.1:52379'      # 或本地 etcd
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/v1/schedules` | 创建任务。`Idempotency-Key` 头（或 body `idempotency_key`）可选；首次 201 + `Location`，重放 200 + `Idempotent-Replayed: true` |
-| GET | `/v1/schedules/{id}` | 查询任务及其状态（`active` / `paused` / `completed` / `cancelled`） |
+| GET | `/v1/schedules/{id}` | 查询任务及其状态（`active` / `paused` / `completed` / `canceled`） |
 | POST | `/v1/schedules/{id}/pause` | 暂停（cron 暂停后不再物化） |
 | POST | `/v1/schedules/{id}/cancel` | 取消 |
 | GET | `/v1/executions?schedule_id=&status=&limit=` | 执行列表 |
@@ -152,7 +152,7 @@ export TICK_ETCD_ENDPOINTS='127.0.0.1:52379'      # 或本地 etcd
 | `name` | 名称 | 必填 |
 | `kind` | `once` 或 `cron` | 必填 |
 | `timezone` | IANA 时区 | `UTC` |
-| `cron_expr` | 仅 `cron`：5 段或 6 段（含秒）/ `@every` 等描述符 | — |
+| `cron_expr` | 仅 `cron`：标准 5 段或 `@every` / `@hourly` 等描述符（不支持 6 段含秒） | — |
 | `run_at` | 仅 `once`：RFC3339 时间 | — |
 | `callback` | `{method,url,headers,body}`，method ∈ GET/POST/PUT/PATCH/DELETE，url 必须 http/https | method `POST` |
 | `timeout_ms` | 单次执行超时 | `30000` |
@@ -207,12 +207,12 @@ go test -race ./...                          # 竞态检测（Linux/macOS；Wind
 go vet ./...
 
 # 集成测试需要真实 PostgreSQL 与 etcd（本地可用 compose 的 dev 容器或 CI 的 service）
-export TICK_TEST_PG_DSN='postgres://tick:tick@127.0.0.1:55432/tick?sslmode=disable'
-export TICK_TEST_ETCD_ENDPOINT='127.0.0.1:52379'
+export TICK_TEST_PG_DSN='postgres://tick:tick@127.0.0.1:55433/tick?sslmode=disable'   # compose 主库端口（备库 55434）
+export TICK_TEST_ETCD_ENDPOINT='127.0.0.1:52379'   # compose 未把 etcd 映射到宿主机，需另起本地 etcd 或自行映射
 go test -tags=integration -count=1 ./...
 ```
 
-集成测试覆盖：物化一致性与幂等（含「cron + Idempotency-Key 多次触发各自独立」回归）、数据库约束、回收 CTE（ack 超时 / 执行超时 / 重试退避 / 重试耗尽）、结果写入栅栏与迟到结果拒绝、选主故障切换（~17–18ms 取消任期）、注册表 compact 后重同步、端到端 API（httptest 回调 + 真实 Worker + Scheduler）、双 Scheduler 选主切换与「至多一个活跃 attempt」。
+集成测试覆盖：物化一致性与幂等（含「cron + Idempotency-Key 多次触发各自独立」回归）、数据库约束、回收 CTE（ack 超时 / 执行超时 / 重试退避 / 重试耗尽）、结果写入栅栏与迟到结果拒绝、选主故障切换（删除 Leader Key 后旧任期 context 被取消、另一实例在 3s 内接管）、注册表 compact 后重同步、端到端 API（httptest 回调 + 真实 Worker + Scheduler）、双 Scheduler 选主切换与「至多一个活跃 attempt」。
 
 ### 物化性能基线
 
@@ -252,7 +252,7 @@ bash hack/drills/run-all.sh                        # 依次跑全部；或 make 
 |---|---|---|---|
 | 01 Scheduler Leader 故障切换 | 删除 etcd 中的 Leader Key | `scheduler-b` **1.060s** 接管（简历基线 1.21s）；旧 Leader 循环全停（`loop_running=0, leader=0`）；执行 1 超时后由新 Leader 回收（exec_deadline 后 **70ms**，基线 24.3s）并重试成功；审计 `actor_id` 区分 ack=scheduler-a、reclaim/success=scheduler-b；attempt 1→2 栅栏 `fence_token` 单调 | `hack/drills/evidence/01-scheduler-leader-failover/20261228T074332Z/` |
 | 02 Worker 强杀 | `kill -9` 正在执行回调的 `worker-a` | etcd 注册 key 在 **6.546s** 过期（5s 租约），注册表 7.076s 后降为 1；attempt 1 按 `exec_timeout` 回收，attempt 2 由存活 `worker-b` 成功；不变量 0 | `hack/drills/evidence/02-worker-kill/20261228T074452Z/` |
-| 03 etcd Raft Leader 故障 | 杀掉 3 节点 etcd 集群的 Raft Leader `etcd1` | 新 Raft Leader `etcd0` 在 **2.096s** 选出（term 2→3）；2.719s 后控制面恢复（1 Scheduler Leader + 2 Worker）；期间 Scheduler 选主任期切换 1 次（0→1 acquisition），故障前后创建的任务均成功执行；不变量 0 | `hack/drills/evidence/03-etcd-raft-leader-failure/20261228T074533Z/` |
+| 03 etcd Raft Leader 故障 | 杀掉 3 节点 etcd 集群的 Raft Leader `etcd1` | 新 Raft Leader `etcd0` 在 **2.096s** 选出（term 2→3）；2.719s 后控制面恢复（1 Scheduler Leader + 2 Worker）；期间 Scheduler 未发生选主切换（`scheduler-b` 全程 Leader；证据目录 `summary.md` 的 `0 -> 1 acquisitions` 是旧脚本只累计单实例前值的误算，脚本已修正），故障前后创建的任务均成功执行；不变量 0 | `hack/drills/evidence/03-etcd-raft-leader-failure/20261228T074533Z/` |
 | 04 PostgreSQL 主切换 | 开启同步流复制后停掉主库、`pg_promote` 提升备库 | 切换（停主库→备库可写）**8.313s**；停机后 **10.131s** 恢复产出成功执行；故障时 total/succeeded=6/6，恢复后 12/12，failed=0，in-flight=0；不变量 0 | `hack/drills/evidence/04-postgres-primary-switchover/20261228T074610Z/` |
 
 > 当前提交的证据来自一次完整的 `hack/drills/run-all.sh` 运行（4/4 PASS，80s / 41s / 37s / 57s，汇总见 `hack/drills/evidence/run-all-20261228T074331Z/summary.md`）。本地反复调试产生的旧目录可以删除。
@@ -318,7 +318,7 @@ kustomize build deploy/kustomize/overlays/prod | less
   `postgres://user:pass@pg-primary:5432,pg-replica:5432/tick?sslmode=require&target_session_attrs=read-write&connect_timeout=3`
 - 迁移 Job 使用 advisory lock，多副本并发执行安全。
 - 生产环境为同步复制。
-- Worker 宕机后的重试只会派给「注册表里仍存活」的 Worker，因此任务的 `timeout_ms` 应明显大于 `TICK_WORKER_LEASE_TTL`（留出 etcd 租约过期 + Leader 收到 Watch 删除事件的时间）：演练 02 中 `timeout_ms=6000` 与 5s 租约过近，执行超时先于死 Worker 被移出注册表，重试又派给了已死的 `worker-a`；调整为 `10000` 后，attempt 2 由存活的 `worker-b` 执行。
+- Worker 宕机后的重试只会派给「注册表快照里仍存在」的 Worker（不保证进程一定存活），因此任务的 `timeout_ms` 应明显大于 `TICK_WORKER_LEASE_TTL`（留出 etcd 租约过期 + Leader 收到 Watch 删除事件的时间）：演练 02 中 `timeout_ms=6000` 与 5s 租约过近，执行超时先于死 Worker 被移出注册表，重试又派给了已死的 `worker-a`；调整为 `10000` 后，attempt 2 由存活的 `worker-b` 执行。
 
 ---
 

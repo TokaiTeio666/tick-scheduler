@@ -47,7 +47,7 @@ flowchart LR
   end
 
   S <-->|Session + Campaign 选主| E[(etcd)]
-  W <-->|Get 快照 rev + Watch(rev+1)| E
+  W <-->|Get 快照 R + Watch(WithRev(R))| E
 
   subgraph Worker 副本 x M
     REG["租约 5s 自注册"] --- EXE["gRPC 服务 + HTTP 回调执行器"]
@@ -109,7 +109,7 @@ tick-sch/
 │   │   ├── migrations/            # 0001_init.up.sql / 0001_init.down.sql ...
 │   │   └── postgres/              # 物化领取、派发领取、回收 CTE、结果落库、审计、查询
 │   ├── election/                  # etcd Session + Campaign，任期 context
-│   ├── registry/                  # Worker 注册表：Get 快照 revision + Watch(rev+1) + compact 重同步
+│   ├── registry/                  # Worker 注册表：Get 快照 revision R + Watch(WithRev(R)) + compact 重同步
 │   ├── materializer/              # 物化循环（4 并发）
 │   ├── dispatcher/                # 派发循环 + ACK/结果处理 + fencing 校验
 │   ├── reclaimer/                 # 回收循环（驱动单条回收 CTE）
@@ -299,7 +299,7 @@ session.Done() 或 Campaign 返回错误（租约丢失 / 被抢占）
 | Materializer | 4 goroutine | ticker / 上批未满则立即下一批 | 领取到期 schedule → 推进 `next_run_at` → 写 execution（唯一约束去重） |
 | Reclaimer | 1 | 固定间隔（默认 1s） | 驱动单条回收 CTE，处理 ACK 超时 / 执行超时 |
 | Dispatcher | 1 | ticker + 待派发唤醒 | 领取 pending execution → 选 Worker → 建 attempt → gRPC 派发 → 处理 ACK 与结果 |
-| Registry Watch | 1 | 事件驱动 | Get 快照 revision → Watch(rev+1) 维护 Worker 注册表；compact 时重同步 |
+| Registry Watch | 1 | 事件驱动 | Get 快照 revision R → Watch(WithRev(R))（start_revision 包含 R，事件幂等）维护 Worker 注册表；compact 时重同步 |
 
 ### 6.3 物化（Materialize）
 
@@ -339,7 +339,7 @@ ON CONFLICT DO NOTHING;
 loop:
   1. resp := Get(prefix)                       // 快照，记为 revision R
   2. 用快照整体替换本地注册表
-  3. wch := Watch(prefix, WithRev(R + 1))      // 从 R+1 开始，快照与事件无缝衔接
+  3. wch := Watch(prefix, WithRev(R))          // 从 R 开始（start_revision 包含 R）；R 的事件可能重放一次，PUT/DELETE 幂等
   4. 处理 PUT / DELETE 事件更新本地注册表
   5. 若 Watch 响应 CompactRevision != 0（ErrCompacted）或 channel 关闭 → 回到 1 全量重同步
      （tick_scheduler_registry_resync_total += 1）
@@ -480,7 +480,7 @@ SELECT execution_id, status, next_attempt_at FROM decided;
 | --- | --- | --- |
 | `tick_scheduler_leader` | gauge | 当前实例是否为 Leader |
 | `tick_scheduler_term_changes_total{reason}` | counter | 当选 / 失任次数 |
-| `tick_scheduler_loop_running{loop}` | gauge | 四循环运行状态（任期绑定验证） |
+| `tick_scheduler_loop_running{loop}` | gauge | materializer / reclaimer / dispatcher 三循环运行状态（registry-watch 未打点） |
 | `tick_scheduler_materialize_batch_seconds` | histogram | 物化批次耗时 |
 | `tick_scheduler_materialize_item_seconds` | histogram | 单条 schedule 物化延迟（P99 口径） |
 | `tick_scheduler_executions_created_total` | counter | 新建 execution 数 |
@@ -687,7 +687,7 @@ deploy/argocd/application.yaml    # Application → overlays/prod，automated sy
 | 阶段 | 内容 | 产出 |
 | --- | --- | --- |
 | M1（6 月上旬） | 仓库骨架、schema + 迁移、Once/Cron 计算（IANA 时区）、Materializer + 物化压测 harness | 迁移文件、materializer、bench |
-| M2（6 月下旬） | etcd 选主与任期 context、Worker 5s 租约注册、注册表（快照 rev + Watch(rev+1) + compact 重同步） | election / registry / worker registrar |
+| M2（6 月下旬） | etcd 选主与任期 context、Worker 5s 租约注册、注册表（快照 R + Watch(WithRev(R)) + compact 重同步） | election / registry / worker registrar |
 | M3（7 月上旬） | Dispatcher、Worker HTTP 执行器、Attempt/Execution 状态机、fencing、回收 CTE、退避、审计 | 完整调度闭环 + 集成测试 |
 | M4（7 月下旬） | Prometheus 指标、Grafana 即代码、告警规则、CI 门禁、Dockerfile、Kustomize、Argo CD、GHCR 发布 | ci.yml / release.yml / deploy |
 | M5（8 月） | 四类故障演练脚本与证据、物化基线复测、文档收敛 | hack/drills/evidence、基线结果 |
@@ -699,10 +699,10 @@ deploy/argocd/application.yaml    # Application → overlays/prod，automated sy
 | 简历要点 | 验收方式 | 证据位置 |
 | --- | --- | --- |
 | 租约丢失即 cancel 任期 context，四循环同时退出并重新参选 | 集成测试 + 演练 1/3 | `test/integration`、`hack/drills/evidence/01-*`、`03-*` |
-| Worker 5s 租约自注册；Get 快照 revision + Watch(rev+1)；compact 自动重同步 | 集成测试 + 代码 | `internal/registry`、`TestRegistryCompactionResync` |
+| Worker 5s 租约自注册；Get 快照 revision R + Watch(WithRev(R))；compact 自动重同步 | 集成测试 + 代码 | `internal/registry`、`TestRegistrySnapshotWatchAndCompactionResync` |
 | 每个 execution 仅一个活跃 attempt（partial unique index） | 约束测试 + 不变量 SQL | `verify-invariants.sql` |
 | fencing token 由 IDENTITY 保证单调、CHECK 绑定状态与时间字段 | 迁移 SQL + 约束测试 | `migrations/0001_init.up.sql` |
-| 回收收敛为单条 CTE，一事务内区分 ACK 超时/执行超时、重试或终结、退避、审计 | 集成测试 + 代码评审 | `internal/store/postgres/reclaim.sql`、`internal/reclaimer` |
+| 回收收敛为单条 CTE，一事务内区分 ACK 超时/执行超时、重试或终结、退避、审计 | 集成测试 + 代码评审 | `internal/store/postgres/reclaim.go`、`internal/reclaimer` |
 | 1.21s 接管、24.3s 回收、更大 token 重试成功、actor_id 区分前后实例 | 演练 1 证据 | `hack/drills/evidence/01-*` |
 | 四类故障脚本与证据 | 演练 1–4 | `hack/drills/` |
 | 5 万到期 schedule、4 materializer：1266 exec/s、P99 4.96ms、一致、重复 0、幂等重放 | 压测 + 断言 SQL | `test/bench/materialize`、`hack/bench/results/` |
@@ -760,7 +760,7 @@ deploy/argocd/application.yaml    # Application → overlays/prod，automated sy
 | --- | --- | --- |
 | 01 Leader 故障切换 | 1.21s 接管；24.3s 回收 | 1.060s 接管；exec_deadline 后 70ms 回收（ACK 后 24.070s）；旧任期循环全停；attempt 1→2 栅栏单调；actor_id 区分前后任 Leader |
 | 02 Worker 强杀 | 5s 租约自注册 | kill 后 6.546s etcd key 过期、7.076s 注册表移除；attempt 1 按 exec_timeout 回收，attempt 2 由存活 Worker 成功 |
-| 03 etcd Raft Leader 故障 | — | 2.096s 选出新 Raft Leader（term 2→3），2.719s 控制面恢复；Scheduler 选主任期切换 1 次，故障前后任务均成功执行 |
+| 03 etcd Raft Leader 故障 | — | 2.096s 选出新 Raft Leader（term 2→3），2.719s 控制面恢复；Scheduler 未发生选主切换（scheduler-b 全程 Leader；证据 summary 的 0→1 为旧脚本误算，已修正），故障前后任务均成功执行 |
 | 04 PostgreSQL 主切换 | — | 同步流复制生效后停主库并 `pg_promote` 提升备库；切换 8.313s，停机后 10.131s 恢复产出成功执行；故障时 total/succeeded=6/6，恢复后 12/12，failed=0，不变量 0 |
 
 ### 16.3 交付物清单

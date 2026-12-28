@@ -147,7 +147,7 @@ if [ "$NEW_TERM" -le "$RAFT_TERM_BEFORE" ]; then log "ERROR: raft term did not a
 log "etcd raft term advanced: $RAFT_TERM_BEFORE -> $NEW_TERM"
 
 # Did the scheduler lose its election lease? Record either outcome as evidence.
-ACQ_BEFORE="$(awk '$1 ~ /^tick_scheduler_term_changes_total\{reason="acquired"\}/ {s+=$2} END{print s+0}' "$EVID/metrics_a_before.prom")"
+ACQ_BEFORE="$(cat "$EVID/metrics_a_before.prom" "$EVID/metrics_b_before.prom" | awk '$1 ~ /^tick_scheduler_term_changes_total\{reason="acquired"\}/ {s+=$2} END{print s+0}')"
 ACQ_AFTER="$(cat "$EVID/metrics_a_after.prom" "$EVID/metrics_b_after.prom" | awk '$1 ~ /^tick_scheduler_term_changes_total\{reason="acquired"\}/ {s+=$2} END{print s+0}')"
 TERM_CHANGED="no"
 if [ "$ACQ_AFTER" -gt "$ACQ_BEFORE" ]; then TERM_CHANGED="yes ($ACQ_BEFORE -> $ACQ_AFTER acquisitions across both schedulers)"; fi

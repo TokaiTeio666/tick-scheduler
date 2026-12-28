@@ -23,7 +23,7 @@ import (
 )
 
 // TestRegistrySnapshotWatchAndCompactionResync uses a real etcd: snapshot +
-// Watch(rev+1) picks up registrations and lease deletions, and a compacted /
+// Watch(WithRev(R)) picks up registrations and lease deletions, and a compacted /
 // canceled watch triggers a full resync after which the registry keeps
 // working.
 func TestRegistrySnapshotWatchAndCompactionResync(t *testing.T) {

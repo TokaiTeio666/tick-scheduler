@@ -106,7 +106,7 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 			Name: "tick_scheduler_stale_results_total", Help: "Results rejected by the fencing guard.",
 		}),
 		AttemptDurationSeconds: f.NewHistogramVec(prometheus.HistogramOpts{
-			Name: "tick_scheduler_attempt_duration_seconds", Help: "Execution duration from ACK to finish.", Buckets: callbackBuckets,
+			Name: "tick_scheduler_attempt_duration_seconds", Help: "HTTP callback duration reported by the worker (Result.DurationMs).", Buckets: callbackBuckets,
 		}, []string{"outcome"}),
 		RegistryWorkers: f.NewGauge(prometheus.GaugeOpts{
 			Name: "tick_scheduler_registry_workers", Help: "Workers currently present in the registry.",
