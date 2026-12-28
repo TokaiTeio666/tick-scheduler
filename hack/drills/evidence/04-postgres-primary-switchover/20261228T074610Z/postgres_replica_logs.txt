@@ -1,0 +1,38 @@
+postgres-replica-1  | replica: waiting for primary at postgres-primary:5432 ...
+postgres-replica-1  | replica: cloning primary with pg_basebackup ...
+postgres-replica-1  | waiting for checkpoint
+postgres-replica-1  | 30815/30815 kB (100%), 0/1 tablespace
+postgres-replica-1  | 30815/30815 kB (100%), 1/1 tablespace
+postgres-replica-1  | replica: base backup complete
+postgres-replica-1  | 2026-12-28 07:46:31.073 UTC [1] LOG:  starting PostgreSQL 15.20 (Debian 15.20-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgres-replica-1  | 2026-12-28 07:46:31.073 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+postgres-replica-1  | 2026-12-28 07:46:31.073 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+postgres-replica-1  | 2026-12-28 07:46:31.077 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-replica-1  | 2026-12-28 07:46:31.080 UTC [21] LOG:  database system was interrupted; last known up at 2026-12-28 07:46:30 UTC
+postgres-replica-1  | 2026-12-28 07:46:31.308 UTC [21] LOG:  entering standby mode
+postgres-replica-1  | 2026-12-28 07:46:31.308 UTC [21] LOG:  starting backup recovery with redo LSN 0/2000028, checkpoint LSN 0/2000060, on timeline ID 1
+postgres-replica-1  | 2026-12-28 07:46:31.311 UTC [21] LOG:  redo starts at 0/2000028
+postgres-replica-1  | 2026-12-28 07:46:31.311 UTC [21] LOG:  completed backup recovery with redo LSN 0/2000028 and end LSN 0/2000100
+postgres-replica-1  | 2026-12-28 07:46:31.311 UTC [21] LOG:  consistent recovery state reached at 0/2000100
+postgres-replica-1  | 2026-12-28 07:46:31.311 UTC [1] LOG:  database system is ready to accept read-only connections
+postgres-replica-1  | 2026-12-28 07:46:31.320 UTC [22] LOG:  started streaming WAL from primary at 0/3000000 on timeline 1
+postgres-replica-1  | 2026-12-28 07:46:42.566 UTC [22] LOG:  replication terminated by primary server
+postgres-replica-1  | 2026-12-28 07:46:42.566 UTC [22] DETAIL:  End of WAL reached on timeline 1 at 0/3067BF8.
+postgres-replica-1  | 2026-12-28 07:46:42.566 UTC [22] FATAL:  could not send end-of-streaming message to primary: server closed the connection unexpectedly
+postgres-replica-1  | 		This probably means the server terminated abnormally
+postgres-replica-1  | 		before or while processing the request.
+postgres-replica-1  | 	no COPY in progress
+postgres-replica-1  | 2026-12-28 07:46:42.566 UTC [21] LOG:  invalid record length at 0/3067BF8: wanted 24, got 0
+postgres-replica-1  | 2026-12-28 07:46:42.570 UTC [65] FATAL:  could not connect to the primary server: connection to server at "postgres-primary" (172.20.0.6), port 5432 failed: Connection refused
+postgres-replica-1  | 		Is the server running on that host and accepting TCP/IP connections?
+postgres-replica-1  | 2026-12-28 07:46:42.570 UTC [21] LOG:  waiting for WAL to become available at 0/3067C10
+postgres-replica-1  | 2026-12-28 07:46:48.328 UTC [21] LOG:  received promote request
+postgres-replica-1  | 2026-12-28 07:46:49.249 UTC [144] FATAL:  could not connect to the primary server: could not translate host name "postgres-primary" to address: Name or service not known
+postgres-replica-1  | 2026-12-28 07:46:49.249 UTC [21] LOG:  waiting for WAL to become available at 0/3067C10
+postgres-replica-1  | 2026-12-28 07:46:49.249 UTC [21] LOG:  redo done at 0/3067B80 system usage: CPU: user: 0.00 s, system: 0.01 s, elapsed: 17.93 s
+postgres-replica-1  | 2026-12-28 07:46:49.249 UTC [21] LOG:  last completed transaction was at log time 2026-12-28 07:46:42.027642+00
+postgres-replica-1  | 2026-12-28 07:46:49.262 UTC [21] LOG:  selected new timeline ID: 2
+postgres-replica-1  | 2026-12-28 07:46:49.305 UTC [21] LOG:  archive recovery complete
+postgres-replica-1  | 2026-12-28 07:46:49.310 UTC [19] LOG:  checkpoint starting: force
+postgres-replica-1  | 2026-12-28 07:46:49.314 UTC [1] LOG:  database system is ready to accept connections
+postgres-replica-1  | 2026-12-28 07:47:01.493 UTC [19] LOG:  checkpoint complete: wrote 124 buffers (0.8%); 0 WAL file(s) added, 0 removed, 1 recycled; write=12.147 s, sync=0.023 s, total=12.184 s; sync files=81, longest=0.003 s, average=0.001 s; distance=16799 kB, estimate=16799 kB

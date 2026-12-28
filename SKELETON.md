@@ -758,10 +758,10 @@ deploy/argocd/application.yaml    # Application → overlays/prod，automated sy
 
 | 演练 | 简历基线 | 本次实测 |
 | --- | --- | --- |
-| 01 Leader 故障切换 | 1.21s 接管；24.3s 回收 | 0.925s 接管；exec_deadline 后 119ms 回收；旧任期循环全停；attempt 1→2 栅栏单调；actor_id 区分前后任 Leader |
-| 02 Worker 强杀 | 5s 租约自注册 | kill 后 4.177s etcd key 过期、4.559s 注册表移除；attempt 1 按 exec_timeout 回收，attempt 2 由存活 Worker 成功 |
-| 03 etcd Raft Leader 故障 | — | 3.664s 选出新 Raft Leader（term 2→3），4.565s 控制面恢复，Scheduler 选主与前后任务执行均正常 |
-| 04 PostgreSQL 主切换 | — | 同步流复制生效后停主库并 `pg_promote` 提升备库；切换 8.460s，停机后 10.057s 恢复产出成功执行；故障时 total/succeeded=6/6，恢复后 12/12，failed=0，不变量 0 |
+| 01 Leader 故障切换 | 1.21s 接管；24.3s 回收 | 1.060s 接管；exec_deadline 后 70ms 回收（ACK 后 24.070s）；旧任期循环全停；attempt 1→2 栅栏单调；actor_id 区分前后任 Leader |
+| 02 Worker 强杀 | 5s 租约自注册 | kill 后 6.546s etcd key 过期、7.076s 注册表移除；attempt 1 按 exec_timeout 回收，attempt 2 由存活 Worker 成功 |
+| 03 etcd Raft Leader 故障 | — | 2.096s 选出新 Raft Leader（term 2→3），2.719s 控制面恢复；Scheduler 选主任期切换 1 次，故障前后任务均成功执行 |
+| 04 PostgreSQL 主切换 | — | 同步流复制生效后停主库并 `pg_promote` 提升备库；切换 8.313s，停机后 10.131s 恢复产出成功执行；故障时 total/succeeded=6/6，恢复后 12/12，failed=0，不变量 0 |
 
 ### 16.3 交付物清单
 

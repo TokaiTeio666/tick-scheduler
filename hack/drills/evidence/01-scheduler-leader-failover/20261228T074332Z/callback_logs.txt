@@ -1,0 +1,3 @@
+callback-1  | callback server listening on :18080
+callback-1  | callback slow-once call=1/1
+callback-1  | callback slow-once call=2/1

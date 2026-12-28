@@ -1,0 +1,2 @@
+ Container tick-drills-postgres-primary-1 Stopping 
+ Container tick-drills-postgres-primary-1 Stopped 

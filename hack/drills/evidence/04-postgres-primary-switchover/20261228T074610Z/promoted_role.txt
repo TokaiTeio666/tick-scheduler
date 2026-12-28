@@ -1,0 +1,5 @@
+ in_recovery | read_only 
+-------------+-----------
+ f           | off
+(1 row)
+

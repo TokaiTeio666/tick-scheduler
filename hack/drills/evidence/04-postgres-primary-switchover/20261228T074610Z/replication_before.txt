@@ -1,0 +1,1 @@
+walreceiver|172.20.0.9|streaming|sync|1|0/30606F0|0/30606F0

@@ -1,0 +1,20 @@
+evidence: /d/tick-sch/hack/drills/evidence/02-worker-kill/20261228T074452Z
+[2026-12-28T07:44:52.148Z] resetting drill stack (docker compose down -v / up --build -d)
+[2026-12-28T07:45:08.757Z] waiting for 2 schedulers (1 leader), 2 workers registered, callback healthy
+[2026-12-28T07:45:10.346Z] stack ready: leader=scheduler-a workers=2
+[2026-12-28T07:45:10.855Z] leader: scheduler-a
+[2026-12-28T07:45:11.311Z] created schedule id=1 (timeout_ms=10000, max_attempts=2, callback=http://callback:18080/slow-once)
+[2026-12-28T07:45:14.200Z] attempt 1 running: execution_id=1 fence_token=1 worker=worker-a ack_at=2026-12-28T07:45:11.127Z; callback is sleeping
+[2026-12-28T07:45:14.424Z] worker registry before kill: workers=2
+[2026-12-28T07:45:15.950Z] docker kill worker-a sent (SIGKILL); container exit code=137
+[2026-12-28T07:45:21.297Z] etcd worker key /tick-scheduler/workers/worker-a expired 6.546s after kill (lease TTL 5s)
+[2026-12-28T07:45:21.801Z] leader registry dropped to workers=1 7.076s after kill
+[2026-12-28T07:45:22.707Z] execution 1 final status=succeeded
+[2026-12-28T07:45:26.650Z] assert ok: final execution status = succeeded
+[2026-12-28T07:45:27.428Z] assert ok: attempts for execution = 2
+[2026-12-28T07:45:28.228Z] assert ok: attempt 1 status = exec_timeout
+[2026-12-28T07:45:30.540Z] assert ok: attempt 2 status = succeeded
+[2026-12-28T07:45:30.601Z] assert ok: attempt 2 ran on the surviving worker = worker-b
+[2026-12-28T07:45:30.657Z] fencing token increased: attempt1=1 (worker-a) -> attempt2=2 (worker-b)
+[2026-12-28T07:45:31.831Z] invariants OK: active_attempts_per_execution|0;duplicate_materialization|0;execution_running_without_active_attempt|0;terminal_attempt_missing_audit|0;
+[2026-12-28T07:45:32.110Z] drill 02 finished; summary: /d/tick-sch/hack/drills/evidence/02-worker-kill/20261228T074452Z/summary.md

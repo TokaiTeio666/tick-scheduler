@@ -1,0 +1,17 @@
+[2026-12-28T07:46:10.653Z] resetting drill stack (docker compose down -v / up --build -d)
+[2026-12-28T07:46:31.866Z] waiting for 2 schedulers (1 leader), 2 workers registered, callback healthy
+[2026-12-28T07:46:33.607Z] stack ready: leader=scheduler-a workers=2
+[2026-12-28T07:46:34.056Z] leader: scheduler-a
+[2026-12-28T07:46:36.483Z] synchronous streaming replication active: walreceiver|172.20.0.9|streaming|sync|1|0/30606F0|0/30606F0 
+[2026-12-28T07:46:36.969Z] created cron schedule id=1 (@every 1s, timeout_ms=1000, max_attempts=3)
+[2026-12-28T07:46:41.854Z] before fault (pre-stop poll): executions total=4 succeeded=4 failed=0
+[2026-12-28T07:46:42.943Z] stopped postgres-primary (fault injected)
+[2026-12-28T07:46:47.802Z] at fault time: executions total=6 succeeded=6 failed=0 pending/running=0
+[2026-12-28T07:46:50.435Z] postgres-replica promoted to primary in 8.313s (pg_is_in_recovery=f)
+[2026-12-28T07:46:52.262Z] materialization and dispatch resumed: succeeded=8 (was 6) 10.131s after stopping the primary
+[2026-12-28T07:46:55.173Z] after recovery: total=12 succeeded=12 failed=0 in-flight=0
+[2026-12-28T07:47:04.065Z] assert ok: replica promoted (pg_is_in_recovery) = f
+[2026-12-28T07:47:04.161Z] assert ok: failed executions after switchover = 0
+[2026-12-28T07:47:04.271Z] new executions materialized after switchover: 6 -> 12
+[2026-12-28T07:47:05.909Z] invariants OK: active_attempts_per_execution|0;duplicate_materialization|0;execution_running_without_active_attempt|0;terminal_attempt_missing_audit|0;
+[2026-12-28T07:47:06.090Z] drill 04 finished; summary: /d/tick-sch/hack/drills/evidence/04-postgres-primary-switchover/20261228T074610Z/summary.md

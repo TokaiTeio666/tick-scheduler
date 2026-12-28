@@ -1,0 +1,23 @@
+[2026-12-28T07:43:32.787Z] resetting drill stack (docker compose down -v / up --build -d)
+[2026-12-28T07:44:08.742Z] waiting for 2 schedulers (1 leader), 2 workers registered, callback healthy
+[2026-12-28T07:44:10.453Z] stack ready: leader=scheduler-a workers=2
+[2026-12-28T07:44:11.548Z] initial leader: scheduler-a; follower: scheduler-b
+[2026-12-28T07:44:12.340Z] created schedule id=1 (once at 2026-12-28T07:44:12Z, timeout_ms=24000, max_attempts=2, callback=http://callback:18080/slow-once)
+[2026-12-28T07:44:15.275Z] attempt 1 dispatched and ACKed: execution_id=1 fence_token=1 worker=worker-a ack_at=2026-12-28T07:44:12.115Z
+[2026-12-28T07:44:16.890Z] deleted leader key /tick-scheduler/election/7b3fa2bb9b464f09 (leader scheduler-a loses leadership)
+[2026-12-28T07:44:17.475Z] new leader scheduler-b acquired the term in 1.060s after key deletion (resume baseline: 1.21s)
+[2026-12-28T07:44:17.979Z] old leader scheduler-a term-bound loops all exited (loop_running=0, leader=0)
+[2026-12-28T07:44:37.290Z] execution 1 final status=succeeded
+[2026-12-28T07:44:41.437Z] assert ok: final execution status = succeeded
+[2026-12-28T07:44:42.346Z] assert ok: attempts for execution = 2
+[2026-12-28T07:44:43.209Z] assert ok: attempt 1 status = exec_timeout
+[2026-12-28T07:44:44.745Z] assert ok: attempt 2 status = succeeded
+[2026-12-28T07:44:44.822Z] fencing token increased: attempt1=1 -> attempt2=2
+[2026-12-28T07:44:45.747Z] attempt 2 executed by worker=worker-a (attempt 1 was on worker-a)
+[2026-12-28T07:44:47.399Z] attempt 1 reclaimed: 24.070s after ACK, 70ms after its 24s exec_deadline (resume baseline: 24.3s after ack)
+[2026-12-28T07:44:49.404Z] assert ok: ACK recorded by old leader = scheduler-a
+[2026-12-28T07:44:49.474Z] assert ok: reclaim recorded by new leader = scheduler-b
+[2026-12-28T07:44:49.578Z] assert ok: success recorded by new leader = scheduler-b
+[2026-12-28T07:44:50.273Z] assert ok: retry audit events = 1
+[2026-12-28T07:44:51.130Z] invariants OK: active_attempts_per_execution|0;duplicate_materialization|0;execution_running_without_active_attempt|0;terminal_attempt_missing_audit|0;
+[2026-12-28T07:44:51.291Z] drill 01 finished; summary: /d/tick-sch/hack/drills/evidence/01-scheduler-leader-failover/20261228T074332Z/summary.md

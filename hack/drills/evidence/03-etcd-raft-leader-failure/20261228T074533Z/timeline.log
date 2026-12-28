@@ -1,0 +1,18 @@
+[2026-12-28T07:45:33.285Z] resetting drill stack (docker compose down -v / up --build -d)
+[2026-12-28T07:45:53.843Z] waiting for 2 schedulers (1 leader), 2 workers registered, callback healthy
+[2026-12-28T07:45:55.261Z] stack ready: leader=scheduler-b workers=2
+[2026-12-28T07:45:56.737Z] scheduler leader: scheduler-b; etcd raft leader: etcd1 (member 2149523049534946111, term 2)
+[2026-12-28T07:45:56.792Z] surviving etcd members: etcd0 etcd2
+[2026-12-28T07:45:57.429Z] created pre-fault schedule id=1 (fires at 2026-12-28T07:46:00Z)
+[2026-12-28T07:45:58.630Z] killed etcd Raft leader container etcd1 (exit code 137)
+[2026-12-28T07:45:59.727Z] new etcd Raft leader: etcd0 (term 3, was etcd1 term 2) elected in 2.096s
+[2026-12-28T07:46:00.369Z] control plane healthy again after 2.719s: leader=scheduler-b, workers=2
+[2026-12-28T07:46:00.819Z] created post-fault schedule id=2 (fires at 2026-12-28T07:46:01Z)
+[2026-12-28T07:46:02.416Z] pre-fault schedule execution: succeeded; post-fault schedule execution: succeeded
+[2026-12-28T07:46:07.844Z] assert ok: pre-fault schedule execution = succeeded
+[2026-12-28T07:46:07.947Z] assert ok: post-fault schedule execution = succeeded
+[2026-12-28T07:46:08.024Z] etcd raft term advanced: 2 -> 3
+[2026-12-28T07:46:08.448Z] scheduler leadership terms changed during etcd failover: yes (0 -> 1 acquisitions across both schedulers)
+[2026-12-28T07:46:08.697Z] registry resyncs observed on schedulers after failover: 0
+[2026-12-28T07:46:09.632Z] invariants OK: active_attempts_per_execution|0;duplicate_materialization|0;execution_running_without_active_attempt|0;terminal_attempt_missing_audit|0;
+[2026-12-28T07:46:09.817Z] drill 03 finished; summary: /d/tick-sch/hack/drills/evidence/03-etcd-raft-leader-failure/20261228T074533Z/summary.md

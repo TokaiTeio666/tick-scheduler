@@ -1,0 +1,194 @@
+ Image tick-scheduler:dev Building 
+ Image tick-scheduler:dev Building 
+ Image tick-scheduler:dev Building 
+ Image tick-scheduler:dev Building 
+ Image tick-scheduler:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.37kB 0.0s done
+#1 DONE 0.0s
+
+#2 [scheduler-a internal] load build definition from Dockerfile
+#2 transferring dockerfile: 539B done
+#2 DONE 0.0s
+
+#3 [scheduler-b] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 1.0s
+
+#4 [migrate] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 CACHED
+
+#5 [scheduler-b internal] load metadata for docker.io/library/golang:1.27-alpine
+#5 DONE 0.7s
+
+#6 [worker-a internal] load metadata for docker.io/library/alpine:3.21
+#6 DONE 0.7s
+
+#7 [worker-a internal] load .dockerignore
+#7 transferring context: 126B done
+#7 DONE 0.0s
+
+#8 [worker-a internal] load build context
+#8 DONE 0.0s
+
+#9 [worker-a stage-1 1/3] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#9 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#9 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#9 DONE 0.0s
+
+#10 [worker-b build 1/6] FROM docker.io/library/golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+#10 resolve docker.io/library/golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa 0.0s done
+#10 DONE 0.0s
+
+#8 [scheduler-a internal] load build context
+#8 transferring context: 6.85kB 0.0s done
+#8 DONE 0.0s
+
+#11 [scheduler-b build 2/6] WORKDIR /src
+#11 CACHED
+
+#12 [scheduler-b build 4/6] RUN go mod download
+#12 CACHED
+
+#13 [scheduler-b stage-1 2/3] RUN apk add --no-cache ca-certificates && adduser -D -u 10001 tick
+#13 CACHED
+
+#14 [scheduler-b build 5/6] COPY . .
+#14 CACHED
+
+#15 [scheduler-b build 6/6] RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=dev" -o /out/ ./cmd/scheduler ./cmd/worker ./cmd/migrate
+#15 CACHED
+
+#16 [scheduler-b build 3/6] COPY go.mod go.sum ./
+#16 CACHED
+
+#17 [scheduler-a stage-1 3/3] COPY --from=build /out/scheduler /out/worker /out/migrate /usr/local/bin/
+#17 CACHED
+
+#18 [migrate] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:7969e9f2e84d92b411d4a9dc5a842473a62f07dd37004738b3d790632b1415b1 done
+#18 exporting config sha256:d9a218b078cd9bdfb293105ec47dfaa9aeb9ea8fd845f3ebc4fd11a8f79b5fff done
+#18 exporting attestation manifest sha256:2c299b38e391e609e7121342afb4d2072b372f109247aa5ca1ea187740c77bc1
+#18 exporting attestation manifest sha256:2c299b38e391e609e7121342afb4d2072b372f109247aa5ca1ea187740c77bc1 0.1s done
+#18 exporting manifest list sha256:277bfbbe3ca95c87d10319846fd6747ed08f3e8e1b4fcc16929df5005958138a 0.0s done
+#18 naming to docker.io/library/tick-scheduler:dev 0.0s done
+#18 unpacking to docker.io/library/tick-scheduler:dev
+#18 unpacking to docker.io/library/tick-scheduler:dev 0.0s done
+#18 DONE 0.2s
+
+#19 [worker-a] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:b1989efcc1bb13057bca6654be910676a4b1a68d6ab5dea0e0dbfc014f9d39e3 0.0s done
+#19 exporting config sha256:1d170c64976f8720c62a200cb47c553ad3785ef2d4719de7102fade06a8459b1 0.0s done
+#19 exporting attestation manifest sha256:f9975fdd9bc80d238c110d1f315074de47c4cfea2831a26666b72d60aaaaeec7 0.1s done
+#19 exporting manifest list sha256:d39ee5b3140d3ccf428a34ea15dc5e855a9c96817a0109c80e49d81f508e382c 0.0s done
+#19 naming to docker.io/library/tick-scheduler:dev 0.0s done
+#19 unpacking to docker.io/library/tick-scheduler:dev 0.0s done
+#19 DONE 0.2s
+
+#20 [scheduler-a] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:b36df03e1037f0972d276f8e54ea5439a45d7b6005ddbbacc6a473b99e1ca7f0 0.0s done
+#20 exporting config sha256:bf474f7749e1139bf3b19b61b164059270d3bc8175252f249273f5274cbd1b9a 0.0s done
+#20 exporting attestation manifest sha256:0aedf49f84c9f5e8500c26ee17891f1411e107fd159ca027521c7153053798c1 0.1s done
+#20 exporting manifest list sha256:2bb4bbd57d46459f461831350ee4bd7a3352f6db0cd8021a0f61dfe8afb60f93 0.0s done
+#20 naming to docker.io/library/tick-scheduler:dev 0.0s done
+#20 unpacking to docker.io/library/tick-scheduler:dev 0.0s done
+#20 DONE 0.2s
+
+#21 [worker-b] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:cac90eda3b2ad8b806c23e984bdcdebe9c783456139a093fbe1c057ee684c2d7 0.0s done
+#21 exporting config sha256:29ff1ed62e7f4d9cdef13d00bd344ac5fb9a481ede01de86dc27e0f998331137 0.0s done
+#21 exporting attestation manifest sha256:6d8333756c1af00e6f117064eec5589293530de02ae6a8ee11b62c48248f21d5 0.1s done
+#21 exporting manifest list sha256:b03d05ae3f8d969962c274139734cbebe49f1565b98dc40778bba88d183ad327 0.0s done
+#21 naming to docker.io/library/tick-scheduler:dev done
+#21 unpacking to docker.io/library/tick-scheduler:dev 0.0s done
+#21 DONE 0.2s
+
+#22 [scheduler-b] exporting to image
+#22 exporting layers done
+#22 exporting manifest sha256:866c0f9234ab34c79f3fff656313e9a2512a4ddbdfde2b16ca172821a5878d97 0.0s done
+#22 exporting config sha256:14f9bb915fd60cce770d9c314d2e8a06c5b987fda970d004cac12ade3a415b00 0.0s done
+#22 exporting attestation manifest sha256:792b03614542a4ff741206bb0ee4ff94b0008575a4ff2e884053f2cb75b3bb6d 0.1s done
+#22 exporting manifest list sha256:3d7ed305db584b49d91c04afa64840a6a8688df4ab504bc9a3b4d95382200f67 0.0s done
+#22 naming to docker.io/library/tick-scheduler:dev done
+#22 unpacking to docker.io/library/tick-scheduler:dev 0.0s done
+#22 DONE 0.3s
+
+#23 [migrate] resolving provenance for metadata file
+#23 DONE 0.1s
+
+#24 [worker-a] resolving provenance for metadata file
+#24 DONE 0.1s
+
+#25 [scheduler-a] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#26 [worker-b] resolving provenance for metadata file
+#26 DONE 0.1s
+
+#27 [scheduler-b] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image tick-scheduler:dev Built 
+ Image tick-scheduler:dev Built 
+ Image tick-scheduler:dev Built 
+ Image tick-scheduler:dev Built 
+ Image tick-scheduler:dev Built 
+ Network tick-drills_default Creating 
+ Network tick-drills_default Created 
+ Container tick-drills-postgres-primary-1 Creating 
+ Container tick-drills-etcd2-1 Creating 
+ Container tick-drills-etcd0-1 Creating 
+ Container tick-drills-callback-1 Creating 
+ Container tick-drills-etcd1-1 Creating 
+ Container tick-drills-etcd2-1 Created 
+ Container tick-drills-etcd0-1 Created 
+ Container tick-drills-callback-1 Created 
+ Container tick-drills-etcd1-1 Created 
+ Container tick-drills-worker-b-1 Creating 
+ Container tick-drills-worker-a-1 Creating 
+ Container tick-drills-postgres-primary-1 Created 
+ Container tick-drills-postgres-replica-1 Creating 
+ Container tick-drills-migrate-1 Creating 
+ Container tick-drills-worker-a-1 Created 
+ Container tick-drills-worker-b-1 Created 
+ Container tick-drills-migrate-1 Created 
+ Container tick-drills-scheduler-b-1 Creating 
+ Container tick-drills-scheduler-a-1 Creating 
+ Container tick-drills-postgres-replica-1 Created 
+ Container tick-drills-scheduler-b-1 Created 
+ Container tick-drills-scheduler-a-1 Created 
+ Container tick-drills-callback-1 Starting 
+ Container tick-drills-etcd0-1 Starting 
+ Container tick-drills-etcd1-1 Starting 
+ Container tick-drills-etcd2-1 Starting 
+ Container tick-drills-postgres-primary-1 Starting 
+ Container tick-drills-callback-1 Started 
+ Container tick-drills-etcd0-1 Started 
+ Container tick-drills-etcd0-1 Waiting 
+ Container tick-drills-etcd1-1 Started 
+ Container tick-drills-etcd1-1 Waiting 
+ Container tick-drills-etcd2-1 Started 
+ Container tick-drills-etcd2-1 Waiting 
+ Container tick-drills-postgres-primary-1 Started 
+ Container tick-drills-postgres-primary-1 Waiting 
+ Container tick-drills-etcd0-1 Healthy 
+ Container tick-drills-etcd1-1 Healthy 
+ Container tick-drills-etcd2-1 Healthy 
+ Container tick-drills-worker-b-1 Starting 
+ Container tick-drills-worker-a-1 Starting 
+ Container tick-drills-postgres-primary-1 Healthy 
+ Container tick-drills-postgres-replica-1 Starting 
+ Container tick-drills-migrate-1 Starting 
+ Container tick-drills-worker-b-1 Started 
+ Container tick-drills-worker-a-1 Started 
+ Container tick-drills-postgres-replica-1 Started 
+ Container tick-drills-migrate-1 Started 
+ Container tick-drills-migrate-1 Waiting 
+ Container tick-drills-migrate-1 Exited 
+ Container tick-drills-scheduler-a-1 Starting 
+ Container tick-drills-scheduler-b-1 Starting 
+ Container tick-drills-scheduler-a-1 Started 
+ Container tick-drills-scheduler-b-1 Started 

@@ -250,12 +250,12 @@ bash hack/drills/run-all.sh                        # 依次跑全部；或 make 
 
 | 演练 | 注入的故障 | 实测结果（2026-12-28） | 证据 |
 |---|---|---|---|
-| 01 Scheduler Leader 故障切换 | 删除 etcd 中的 Leader Key | `scheduler-b` **0.925s** 接管（简历基线 1.21s）；旧 Leader 循环全停（`loop_running=0, leader=0`）；执行 1 超时后由新 Leader 回收（exec_deadline 后 **119ms**，基线 24.3s）并重试成功；审计 `actor_id` 区分 ack=scheduler-a、reclaim/success=scheduler-b；attempt 1→2 栅栏 `fence_token` 单调 | `hack/drills/evidence/01-scheduler-leader-failover/20261228T072225Z/` |
-| 02 Worker 强杀 | `kill -9` 正在执行回调的 `worker-a` | etcd 注册 key 在 **4.177s** 过期（5s 租约），注册表 4.559s 后降为 1；attempt 1 按 `exec_timeout` 回收，attempt 2 由存活 `worker-b` 成功；不变量 0 | `hack/drills/evidence/02-worker-kill/20261228T072507Z/` |
-| 03 etcd Raft Leader 故障 | 杀掉 3 节点 etcd 集群的 Raft Leader `etcd2` | 新 Raft Leader `etcd0` 在 **3.664s** 选出（term 2→3）；4.565s 后控制面恢复（1 Scheduler Leader + 2 Worker）；Scheduler 选主未受影响；故障前后创建的任务均成功执行；不变量 0 | `hack/drills/evidence/03-etcd-raft-leader-failure/20261228T072916Z/` |
-| 04 PostgreSQL 主切换 | 开启同步流复制后停掉主库、`pg_promote` 提升备库 | 切换（停主库→备库可写）**8.460s**；停机后 **10.057s** 恢复产出成功执行；metrics 故障时 total/succeeded=6/6，恢复后 12/12，failed=0，in-flight=0；不变量 0 | `hack/drills/evidence/04-postgres-primary-switchover/20261228T074038Z/` |
+| 01 Scheduler Leader 故障切换 | 删除 etcd 中的 Leader Key | `scheduler-b` **1.060s** 接管（简历基线 1.21s）；旧 Leader 循环全停（`loop_running=0, leader=0`）；执行 1 超时后由新 Leader 回收（exec_deadline 后 **70ms**，基线 24.3s）并重试成功；审计 `actor_id` 区分 ack=scheduler-a、reclaim/success=scheduler-b；attempt 1→2 栅栏 `fence_token` 单调 | `hack/drills/evidence/01-scheduler-leader-failover/20261228T074332Z/` |
+| 02 Worker 强杀 | `kill -9` 正在执行回调的 `worker-a` | etcd 注册 key 在 **6.546s** 过期（5s 租约），注册表 7.076s 后降为 1；attempt 1 按 `exec_timeout` 回收，attempt 2 由存活 `worker-b` 成功；不变量 0 | `hack/drills/evidence/02-worker-kill/20261228T074452Z/` |
+| 03 etcd Raft Leader 故障 | 杀掉 3 节点 etcd 集群的 Raft Leader `etcd1` | 新 Raft Leader `etcd0` 在 **2.096s** 选出（term 2→3）；2.719s 后控制面恢复（1 Scheduler Leader + 2 Worker）；期间 Scheduler 选主任期切换 1 次（0→1 acquisition），故障前后创建的任务均成功执行；不变量 0 | `hack/drills/evidence/03-etcd-raft-leader-failure/20261228T074533Z/` |
+| 04 PostgreSQL 主切换 | 开启同步流复制后停掉主库、`pg_promote` 提升备库 | 切换（停主库→备库可写）**8.313s**；停机后 **10.131s** 恢复产出成功执行；故障时 total/succeeded=6/6，恢复后 12/12，failed=0，in-flight=0；不变量 0 | `hack/drills/evidence/04-postgres-primary-switchover/20261228T074610Z/` |
 
-> 平时 `hack/drills/evidence/` 保留每个演练最新一次通过记录；本地反复调试产生的旧目录可以删除。
+> 当前提交的证据来自一次完整的 `hack/drills/run-all.sh` 运行（4/4 PASS，80s / 41s / 37s / 57s，汇总见 `hack/drills/evidence/run-all-20261228T074331Z/summary.md`）。本地反复调试产生的旧目录可以删除。
 > 演练过程中发现并修复的两个真实缺陷：(1) cron 任务带 `Idempotency-Key` 时 key 被透传到每次 execution，导致后续触发被唯一索引吞掉（已改为仅 once 透传 + 集成回归测试）；(2) pgx 多主机 DSN 未设置 `connect_timeout` 时，连接已停主库会等待约 2 分钟的 TCP 超时（已在 DSN 统一加 `connect_timeout=3`）。
 
 ---

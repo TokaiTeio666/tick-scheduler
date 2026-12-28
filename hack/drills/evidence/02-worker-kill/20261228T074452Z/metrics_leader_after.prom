@@ -1,0 +1,299 @@
+# HELP go_gc_duration_seconds A summary of the wall-time pause (stop-the-world) duration in garbage collection cycles.
+# TYPE go_gc_duration_seconds summary
+go_gc_duration_seconds{quantile="0"} 0.000105926
+go_gc_duration_seconds{quantile="0.25"} 0.000135552
+go_gc_duration_seconds{quantile="0.5"} 0.000322458
+go_gc_duration_seconds{quantile="0.75"} 0.000428793
+go_gc_duration_seconds{quantile="1"} 0.001044596
+go_gc_duration_seconds_sum 0.003759983
+go_gc_duration_seconds_count 9
+# HELP go_gc_gogc_percent Heap size target percentage configured by the user, otherwise 100. This value is set by the GOGC environment variable, and the runtime/debug.SetGCPercent function. Sourced from /gc/gogc:percent.
+# TYPE go_gc_gogc_percent gauge
+go_gc_gogc_percent 100
+# HELP go_gc_gomemlimit_bytes Go runtime memory limit configured by the user, otherwise math.MaxInt64. This value is set by the GOMEMLIMIT environment variable, and the runtime/debug.SetMemoryLimit function. Sourced from /gc/gomemlimit:bytes.
+# TYPE go_gc_gomemlimit_bytes gauge
+go_gc_gomemlimit_bytes 9.223372036854776e+18
+# HELP go_goroutines Number of goroutines that currently exist.
+# TYPE go_goroutines gauge
+go_goroutines 50
+# HELP go_info Information about the Go environment.
+# TYPE go_info gauge
+go_info{version="go1.27.5"} 1
+# HELP go_memstats_alloc_bytes Number of bytes allocated in heap and currently in use. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_alloc_bytes gauge
+go_memstats_alloc_bytes 3.538336e+06
+# HELP go_memstats_alloc_bytes_total Total number of bytes allocated in heap until now, even if released already. Equals to /gc/heap/allocs:bytes.
+# TYPE go_memstats_alloc_bytes_total counter
+go_memstats_alloc_bytes_total 1.1057032e+07
+# HELP go_memstats_buck_hash_sys_bytes Number of bytes used by the profiling bucket hash table. Equals to /memory/classes/profiling/buckets:bytes.
+# TYPE go_memstats_buck_hash_sys_bytes gauge
+go_memstats_buck_hash_sys_bytes 1.445123e+06
+# HELP go_memstats_frees_total Total number of heap objects frees. Equals to /gc/heap/frees:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_frees_total counter
+go_memstats_frees_total 68805
+# HELP go_memstats_gc_sys_bytes Number of bytes used for garbage collection system metadata. Equals to /memory/classes/metadata/other:bytes.
+# TYPE go_memstats_gc_sys_bytes gauge
+go_memstats_gc_sys_bytes 3.488512e+06
+# HELP go_memstats_heap_alloc_bytes Number of heap bytes allocated and currently in use, same as go_memstats_alloc_bytes. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_heap_alloc_bytes gauge
+go_memstats_heap_alloc_bytes 3.538336e+06
+# HELP go_memstats_heap_idle_bytes Number of heap bytes waiting to be used. Equals to /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_idle_bytes gauge
+go_memstats_heap_idle_bytes 9.78944e+06
+# HELP go_memstats_heap_inuse_bytes Number of heap bytes that are in use. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes
+# TYPE go_memstats_heap_inuse_bytes gauge
+go_memstats_heap_inuse_bytes 5.709824e+06
+# HELP go_memstats_heap_objects Number of currently allocated objects. Equals to /gc/heap/objects:objects.
+# TYPE go_memstats_heap_objects gauge
+go_memstats_heap_objects 15940
+# HELP go_memstats_heap_released_bytes Number of heap bytes released to OS. Equals to /memory/classes/heap/released:bytes.
+# TYPE go_memstats_heap_released_bytes gauge
+go_memstats_heap_released_bytes 8.994816e+06
+# HELP go_memstats_heap_sys_bytes Number of heap bytes obtained from system. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes + /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_sys_bytes gauge
+go_memstats_heap_sys_bytes 1.5499264e+07
+# HELP go_memstats_last_gc_time_seconds Number of seconds since 1970 of last garbage collection.
+# TYPE go_memstats_last_gc_time_seconds gauge
+go_memstats_last_gc_time_seconds 1.798443921545815e+09
+# HELP go_memstats_mallocs_total Total number of heap objects allocated, both live and gc-ed. Semantically a counter version for go_memstats_heap_objects gauge. Equals to /gc/heap/allocs:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_mallocs_total counter
+go_memstats_mallocs_total 84745
+# HELP go_memstats_mcache_inuse_bytes Number of bytes in use by mcache structures. Equals to /memory/classes/metadata/mcache/inuse:bytes.
+# TYPE go_memstats_mcache_inuse_bytes gauge
+go_memstats_mcache_inuse_bytes 36736
+# HELP go_memstats_mcache_sys_bytes Number of bytes used for mcache structures obtained from system. Equals to /memory/classes/metadata/mcache/inuse:bytes + /memory/classes/metadata/mcache/free:bytes.
+# TYPE go_memstats_mcache_sys_bytes gauge
+go_memstats_mcache_sys_bytes 48216
+# HELP go_memstats_mspan_inuse_bytes Number of bytes in use by mspan structures. Equals to /memory/classes/metadata/mspan/inuse:bytes.
+# TYPE go_memstats_mspan_inuse_bytes gauge
+go_memstats_mspan_inuse_bytes 196960
+# HELP go_memstats_mspan_sys_bytes Number of bytes used for mspan structures obtained from system. Equals to /memory/classes/metadata/mspan/inuse:bytes + /memory/classes/metadata/mspan/free:bytes.
+# TYPE go_memstats_mspan_sys_bytes gauge
+go_memstats_mspan_sys_bytes 212160
+# HELP go_memstats_next_gc_bytes Number of heap bytes when next garbage collection will take place. Equals to /gc/heap/goal:bytes.
+# TYPE go_memstats_next_gc_bytes gauge
+go_memstats_next_gc_bytes 5.84013e+06
+# HELP go_memstats_other_sys_bytes Number of bytes used for other system allocations. Equals to /memory/classes/other:bytes.
+# TYPE go_memstats_other_sys_bytes gauge
+go_memstats_other_sys_bytes 2.123773e+06
+# HELP go_memstats_stack_inuse_bytes Number of bytes obtained from system for stack allocator in non-CGO environments. Equals to /memory/classes/heap/stacks:bytes.
+# TYPE go_memstats_stack_inuse_bytes gauge
+go_memstats_stack_inuse_bytes 1.277952e+06
+# HELP go_memstats_stack_sys_bytes Number of bytes obtained from system for stack allocator. Equals to /memory/classes/heap/stacks:bytes + /memory/classes/os-stacks:bytes.
+# TYPE go_memstats_stack_sys_bytes gauge
+go_memstats_stack_sys_bytes 1.277952e+06
+# HELP go_memstats_sys_bytes Number of bytes obtained from system. Equals to /memory/classes/total:byte.
+# TYPE go_memstats_sys_bytes gauge
+go_memstats_sys_bytes 2.4095e+07
+# HELP go_sched_gomaxprocs_threads The current runtime.GOMAXPROCS setting, or the number of operating system threads that can execute user-level Go code simultaneously. Sourced from /sched/gomaxprocs:threads.
+# TYPE go_sched_gomaxprocs_threads gauge
+go_sched_gomaxprocs_threads 16
+# HELP go_threads Number of OS threads created.
+# TYPE go_threads gauge
+go_threads 15
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 2.03
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 1.048576e+06
+# HELP process_network_receive_bytes_total Number of bytes received by the process over the network.
+# TYPE process_network_receive_bytes_total counter
+process_network_receive_bytes_total 588604
+# HELP process_network_transmit_bytes_total Number of bytes sent by the process over the network.
+# TYPE process_network_transmit_bytes_total counter
+process_network_transmit_bytes_total 1.043748e+06
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 17
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 2.5546752e+07
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.79844390753e+09
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 1.379897344e+09
+# HELP process_virtual_memory_max_bytes Maximum amount of virtual memory available in bytes.
+# TYPE process_virtual_memory_max_bytes gauge
+process_virtual_memory_max_bytes 1.8446744073709552e+19
+# HELP tick_scheduler_attempt_duration_seconds Execution duration from ACK to finish.
+# TYPE tick_scheduler_attempt_duration_seconds histogram
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="0.01"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="0.05"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="0.1"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="0.25"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="0.5"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="1"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="2.5"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="5"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="10"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="20"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="30"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="60"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="120"} 1
+tick_scheduler_attempt_duration_seconds_bucket{outcome="succeeded",le="+Inf"} 1
+tick_scheduler_attempt_duration_seconds_sum{outcome="succeeded"} 0.001
+tick_scheduler_attempt_duration_seconds_count{outcome="succeeded"} 1
+# HELP tick_scheduler_db_tx_seconds Database transaction duration by operation.
+# TYPE tick_scheduler_db_tx_seconds histogram
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.0005"} 63
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.001"} 473
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.002"} 808
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.005"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.01"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.02"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.05"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.1"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.25"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="0.5"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="1"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="2.5"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="5"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="10"} 827
+tick_scheduler_db_tx_seconds_bucket{op="dispatch",le="+Inf"} 827
+tick_scheduler_db_tx_seconds_sum{op="dispatch"} 0.8157221809999999
+tick_scheduler_db_tx_seconds_count{op="dispatch"} 827
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.0005"} 115
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.001"} 828
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.002"} 1247
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.005"} 1280
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.01"} 1281
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.02"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.05"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.1"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.25"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="0.5"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="1"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="2.5"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="5"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="10"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="materialize",le="+Inf"} 1284
+tick_scheduler_db_tx_seconds_sum{op="materialize"} 1.231766921000001
+tick_scheduler_db_tx_seconds_count{op="materialize"} 1284
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.0005"} 20
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.001"} 62
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.002"} 73
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.005"} 80
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.01"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.02"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.05"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.1"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.25"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="0.5"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="1"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="2.5"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="5"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="10"} 82
+tick_scheduler_db_tx_seconds_bucket{op="reclaim",le="+Inf"} 82
+tick_scheduler_db_tx_seconds_sum{op="reclaim"} 0.08244836799999998
+tick_scheduler_db_tx_seconds_count{op="reclaim"} 82
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.0005"} 0
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.001"} 0
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.002"} 0
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.005"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.01"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.02"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.05"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.1"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.25"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="0.5"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="1"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="2.5"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="5"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="10"} 1
+tick_scheduler_db_tx_seconds_bucket{op="result",le="+Inf"} 1
+tick_scheduler_db_tx_seconds_sum{op="result"} 0.004573206
+tick_scheduler_db_tx_seconds_count{op="result"} 1
+# HELP tick_scheduler_dispatch_attempts_total Dispatch attempts by result.
+# TYPE tick_scheduler_dispatch_attempts_total counter
+tick_scheduler_dispatch_attempts_total{result="ok"} 2
+# HELP tick_scheduler_due_schedules Active schedules whose next_run_at is in the past.
+# TYPE tick_scheduler_due_schedules gauge
+tick_scheduler_due_schedules 0
+# HELP tick_scheduler_executions_created_total Executions inserted by the materializer.
+# TYPE tick_scheduler_executions_created_total counter
+tick_scheduler_executions_created_total 1
+# HELP tick_scheduler_executions_terminal_total Executions reaching a terminal status.
+# TYPE tick_scheduler_executions_terminal_total counter
+tick_scheduler_executions_terminal_total{status="succeeded"} 1
+# HELP tick_scheduler_leader 1 if this scheduler instance currently holds leadership.
+# TYPE tick_scheduler_leader gauge
+tick_scheduler_leader 1
+# HELP tick_scheduler_loop_running 1 if the leader loop is running in the current term.
+# TYPE tick_scheduler_loop_running gauge
+tick_scheduler_loop_running{loop="dispatcher"} 1
+tick_scheduler_loop_running{loop="materializer"} 1
+tick_scheduler_loop_running{loop="reclaimer"} 1
+# HELP tick_scheduler_materialize_batch_seconds Duration of one materialization batch.
+# TYPE tick_scheduler_materialize_batch_seconds histogram
+tick_scheduler_materialize_batch_seconds_bucket{le="0.0005"} 0
+tick_scheduler_materialize_batch_seconds_bucket{le="0.001"} 0
+tick_scheduler_materialize_batch_seconds_bucket{le="0.002"} 0
+tick_scheduler_materialize_batch_seconds_bucket{le="0.005"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="0.01"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="0.02"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="0.05"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="0.1"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="0.25"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="0.5"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="1"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="2.5"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="5"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="10"} 1
+tick_scheduler_materialize_batch_seconds_bucket{le="+Inf"} 1
+tick_scheduler_materialize_batch_seconds_sum 0.002279711
+tick_scheduler_materialize_batch_seconds_count 1
+# HELP tick_scheduler_materialize_duplicates_total Materializations dropped by unique constraints (expected 0).
+# TYPE tick_scheduler_materialize_duplicates_total counter
+tick_scheduler_materialize_duplicates_total 0
+# HELP tick_scheduler_materialize_item_seconds Materialization latency of a single schedule.
+# TYPE tick_scheduler_materialize_item_seconds histogram
+tick_scheduler_materialize_item_seconds_bucket{le="0.0005"} 0
+tick_scheduler_materialize_item_seconds_bucket{le="0.001"} 0
+tick_scheduler_materialize_item_seconds_bucket{le="0.002"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.005"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.01"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.02"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.05"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.1"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.25"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="0.5"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="1"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="2.5"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="5"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="10"} 1
+tick_scheduler_materialize_item_seconds_bucket{le="+Inf"} 1
+tick_scheduler_materialize_item_seconds_sum 0.001131365
+tick_scheduler_materialize_item_seconds_count 1
+# HELP tick_scheduler_pending_executions Executions waiting to be dispatched.
+# TYPE tick_scheduler_pending_executions gauge
+tick_scheduler_pending_executions 0
+# HELP tick_scheduler_reclaims_total Attempts reclaimed by the reclaimer.
+# TYPE tick_scheduler_reclaims_total counter
+tick_scheduler_reclaims_total{reason="exec_timeout"} 1
+# HELP tick_scheduler_registry_resync_total Full registry resyncs after watch errors or compaction.
+# TYPE tick_scheduler_registry_resync_total counter
+tick_scheduler_registry_resync_total 0
+# HELP tick_scheduler_registry_workers Workers currently present in the registry.
+# TYPE tick_scheduler_registry_workers gauge
+tick_scheduler_registry_workers 1
+# HELP tick_scheduler_retries_scheduled_total Executions moved back to pending for retry.
+# TYPE tick_scheduler_retries_scheduled_total counter
+tick_scheduler_retries_scheduled_total 1
+# HELP tick_scheduler_stale_results_total Results rejected by the fencing guard.
+# TYPE tick_scheduler_stale_results_total counter
+tick_scheduler_stale_results_total 0
+# HELP tick_scheduler_term_changes_total Leadership term changes.
+# TYPE tick_scheduler_term_changes_total counter
+tick_scheduler_term_changes_total{reason="acquired"} 1
+# HELP tick_worker_inflight HTTP callbacks currently executing.
+# TYPE tick_worker_inflight gauge
+tick_worker_inflight 0
+# HELP tick_worker_lease_keepalive_failures_total Failed worker registrations or lost leases.
+# TYPE tick_worker_lease_keepalive_failures_total counter
+tick_worker_lease_keepalive_failures_total 0
+# HELP tick_worker_registered 1 if the worker currently holds a live etcd lease registration.
+# TYPE tick_worker_registered gauge
+tick_worker_registered 0

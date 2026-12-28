@@ -1,0 +1,3 @@
+worker-a-1  | {"time":"2026-12-28T07:45:06.846548908Z","level":"INFO","msg":"metrics server listening","service":"worker","instance_id":"worker-a","version":"dev","addr":":9090"}
+worker-a-1  | {"time":"2026-12-28T07:45:06.849633912Z","level":"INFO","msg":"worker starting","service":"worker","instance_id":"worker-a","version":"dev","grpc_addr":":9091","advertise_addr":"worker-a:9091","lease_ttl":"5s","worker_key_prefix":"/tick-scheduler/workers/"}
+worker-a-1  | {"time":"2026-12-28T07:45:06.859257816Z","level":"INFO","msg":"worker registered","service":"worker","instance_id":"worker-a","version":"dev","key":"/tick-scheduler/workers/worker-a","lease_ttl":"5s"}

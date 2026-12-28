@@ -1,0 +1,8 @@
+1|07:44:12.042|scheduler-a|1|attempt.dispatched|{"worker_id": "worker-a", "attempt_no": 1, "ack_deadline": "2026-12-28T07:44:14.043810475Z"}
+2|07:44:12.115|scheduler-a|1|attempt.acked|{"ack_at": "2026-12-28T07:44:12.115701836Z", "attempt_no": 1, "exec_deadline": "2026-12-28T07:44:36.115701836Z"}
+3|07:44:36.186|scheduler-b|1|attempt.exec_timeout|{"attempt_no": 1, "timeout_kind": "exec_timeout"}
+4|07:44:36.186|scheduler-b|1|execution.retry_scheduled|{"reason": "exec_timeout", "attempt_no": 1, "backoff_base_ms": 500, "next_attempt_at": "2026-12-28T07:44:36.582716+00:00", "execution_status": "pending"}
+5|07:44:36.586|scheduler-b|2|attempt.dispatched|{"worker_id": "worker-a", "attempt_no": 2, "ack_deadline": "2026-12-28T07:44:38.587319716Z"}
+6|07:44:36.634|scheduler-b|2|attempt.acked|{"ack_at": "2026-12-28T07:44:36.634055271Z", "attempt_no": 2, "exec_deadline": "2026-12-28T07:45:00.634055271Z"}
+7|07:44:36.637|scheduler-b|2|attempt.succeeded|{"worker_id": "worker-a", "attempt_no": 2, "error_code": "", "duration_ms": 2, "http_status": 200}
+8|07:44:36.637|scheduler-b|2|execution.succeeded|{"attempt_no": 2}

@@ -1,0 +1,8 @@
+1|07:46:00.048|scheduler-b|1|1|attempt.dispatched
+2|07:46:00.074|scheduler-b|1|1|attempt.acked
+3|07:46:00.078|scheduler-b|1|1|attempt.succeeded
+4|07:46:00.078|scheduler-b|1|1|execution.succeeded
+5|07:46:01.029|scheduler-b|2|2|attempt.dispatched
+6|07:46:01.082|scheduler-b|2|2|attempt.acked
+7|07:46:01.086|scheduler-b|2|2|attempt.succeeded
+8|07:46:01.086|scheduler-b|2|2|execution.succeeded

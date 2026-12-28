@@ -1,0 +1,12 @@
+NAME                             IMAGE                         COMMAND                   SERVICE            CREATED          STATUS                       PORTS
+tick-drills-callback-1           python:3.11-slim              "python /app/callbac…"   callback           22 seconds ago   Up 21 seconds (healthy)      127.0.0.1:18080->18080/tcp
+tick-drills-etcd0-1              quay.io/coreos/etcd:v3.5.17   "/usr/local/bin/etcd…"   etcd0              22 seconds ago   Up 21 seconds (healthy)      2379-2380/tcp
+tick-drills-etcd1-1              quay.io/coreos/etcd:v3.5.17   "/usr/local/bin/etcd…"   etcd1              22 seconds ago   Up 21 seconds (healthy)      2379-2380/tcp
+tick-drills-etcd2-1              quay.io/coreos/etcd:v3.5.17   "/usr/local/bin/etcd…"   etcd2              22 seconds ago   Up 20 seconds (healthy)      2379-2380/tcp
+tick-drills-migrate-1            tick-scheduler:dev            "/usr/local/bin/migr…"   migrate            22 seconds ago   Exited (0) 17 seconds ago    
+tick-drills-postgres-primary-1   postgres:15                   "docker-entrypoint.s…"   postgres-primary   22 seconds ago   Up 20 seconds (healthy)      127.0.0.1:55433->5432/tcp
+tick-drills-postgres-replica-1   postgres:15                   "/bin/bash /pg-scrip…"   postgres-replica   22 seconds ago   Up 17 seconds (healthy)      127.0.0.1:55434->5432/tcp
+tick-drills-scheduler-a-1        tick-scheduler:dev            "/usr/local/bin/sche…"   scheduler-a        21 seconds ago   Up 16 seconds                127.0.0.1:18081->8080/tcp
+tick-drills-scheduler-b-1        tick-scheduler:dev            "/usr/local/bin/sche…"   scheduler-b        21 seconds ago   Up 16 seconds                127.0.0.1:18082->8080/tcp
+tick-drills-worker-a-1           tick-scheduler:dev            "/usr/local/bin/work…"   worker-a           22 seconds ago   Exited (137) 9 seconds ago   
+tick-drills-worker-b-1           tick-scheduler:dev            "/usr/local/bin/work…"   worker-b           22 seconds ago   Up 17 seconds                127.0.0.1:19102->9090/tcp
