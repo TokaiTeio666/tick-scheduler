@@ -1,0 +1,14 @@
+apiVersion: 1
+
+providers:
+  - name: tick-scheduler
+    orgId: 1
+    folder: tick-scheduler
+    folderUid: tick-scheduler
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

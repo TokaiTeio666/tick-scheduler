@@ -1,2 +1,8 @@
-# 本地简历截图（仅作设计文档来源，不入库）
+# Persistent ignore rules for local development.
+/bin/
+/.tmp/
+/hack/bench/results/latest.json
+/coverage.out
+*.exe
+*.test
 PixPin_*.png

@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-28T07:07:38Z",
+  "schedules": 50000,
+  "materializers": 4,
+  "batch_size": 200,
+  "elapsed_seconds": 24.0767812,
+  "throughput_per_sec": 2076.6895535022763,
+  "p99_item_materialize_ms": 5.23121387283237,
+  "executions_count": 50000,
+  "duplicate_groups": 0,
+  "duplicates_metric": 0,
+  "created_metric": 50000,
+  "idempotency_replay_executions": 1,
+  "idempotency_replay_returned_same_schedule": true
+}

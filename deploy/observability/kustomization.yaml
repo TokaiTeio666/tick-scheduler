@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tick-scheduler
+configMapGenerator:
+  - name: tick-prometheus-rules
+    files:
+      - prometheus/rules/tick-scheduler.rules.yaml
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "3"
+      labels:
+        app.kubernetes.io/part-of: tick-scheduler
+        tick.dev/prometheus-rules: "1"
+  - name: tick-grafana-dashboards
+    files:
+      - grafana/dashboards/01-scheduler-overview.json
+      - grafana/dashboards/02-dispatch-recovery.json
+      - grafana/dashboards/03-materialize-bench.json
+      - grafana/dashboards/04-worker-runtime.json
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "3"
+      labels:
+        app.kubernetes.io/part-of: tick-scheduler
+        grafana_dashboard: "1"

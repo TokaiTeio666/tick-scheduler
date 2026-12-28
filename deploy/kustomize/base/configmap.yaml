@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tick-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app.kubernetes.io/part-of: tick-scheduler
+data:
+  TICK_ETCD_ENDPOINTS: "etcd.tick-infra.svc.cluster.local:2379"
+  TICK_ELECTION_PREFIX: "/tick-scheduler/election"
+  TICK_ELECTION_TTL: "10s"
+  TICK_WORKER_KEY_PREFIX: "/tick-scheduler/workers/"
+  TICK_WORKER_LEASE_TTL: "5s"
+  TICK_MATERIALIZER_CONCURRENCY: "4"
+  TICK_MATERIALIZER_BATCH: "200"
+  TICK_MATERIALIZER_INTERVAL: "200ms"
+  TICK_RECOVERY_INTERVAL: "1s"
+  TICK_RECOVERY_BATCH: "100"
+  TICK_ACK_TIMEOUT: "5s"
+  TICK_DISPATCH_BATCH: "100"
+  TICK_DISPATCH_CONCURRENCY: "64"
+  TICK_DISPATCH_INTERVAL: "50ms"
+  TICK_API_ADDR: ":8080"
+  TICK_WORKER_GRPC_ADDR: ":9091"
+  TICK_METRICS_ADDR: ":9090"

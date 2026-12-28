@@ -723,3 +723,50 @@ deploy/argocd/application.yaml    # Application → overlays/prod，automated sy
 6. **P99 4.96ms 口径**：理解为单条 schedule 物化延迟（`tick_scheduler_materialize_item_seconds`）。
 7. **Dashboard 校验工具**：CI 内自研 lint 脚本（JSON 结构 + 指标名存在性 + 必备字段）。
 8. **Grafana 部署方式**：K8s 下以 ConfigMap（`grafana_dashboard: "1"`）加载，或独立 provisioning；二选一在部署阶段确定。
+
+---
+
+## 16. 实现对照与实测结果（2026-12-28 落地记录）
+
+本章节记录最终实现与本骨架文档的差异，以及本机实测数据；日常使用说明见 [README.md](README.md)。
+
+### 16.1 与骨架设计的差异
+
+| 项 | 骨架中的假设 | 实际实现 |
+| --- | --- | --- |
+| 集成测试基础设施 | testcontainers-go | 真实 PostgreSQL + etcd，通过 `TICK_TEST_PG_DSN` / `TICK_TEST_ETCD_ENDPOINT` 注入（本地用 compose 容器，CI 用 service + docker run），`-tags=integration` |
+| 审计事件类型 | 含 `execution.created` 示例 | 实际：`attempt.dispatched / acked / succeeded / failed / ack_timeout / exec_timeout`、`execution.succeeded / failed / retry_scheduled` |
+| 管理 API | `pause` / `resume` / `cancel` | 已实现 `POST /v1/schedules`、`GET /v1/schedules/{id}`、`pause`、`cancel`、执行列表/详情/审计、健康与指标；**未实现 `resume`** |
+| 选主任期取消条件 | 租约丢失 | 租约失效（Session.Done）**或**监听到自身 Leader Key 被删除/改写（Watch Leader Key）二者任一都会 cancel 任期 context |
+| Idempotency-Key | schedule 级去重、重放不产生第二条 execution | schedule 级去重；仅 `once` 类型把 key 透传到 `executions.idempotency_key`，**cron 每次触发各自独立**（演练 04 中发现的缺陷已修复并加回归测试） |
+| PostgreSQL 多主机 DSN | 未提及 | 必须 `target_session_attrs=read-write&connect_timeout=3`，否则主库宕机时 pgx 连接已停主机要等 OS TCP 超时（约 120s）；加上后实测 10s 内恢复 |
+| 代码评审/静态检查 | 代码评审 | gofmt + `go vet` + `go test -race`（CI Linux）+ 集成测试 `-race` + 迁移/约束测试 |
+| 指标 | 见 §7 | 见 `internal/observability/metrics.go`（23 个 `tick_*` 指标）；Dashboard 校验脚本从该文件解析指标目录 |
+
+### 16.2 实测数据（本机 Docker Desktop / WSL2，16 逻辑核）
+
+**物化基线**（50,000 到期 schedule、4 materializer、batch 200）：
+
+| 指标 | 简历基线 | 本次实测 |
+| --- | --- | --- |
+| 吞吐 | 1266 exec/s | 2076.69 exec/s |
+| P99 单条物化延迟 | 4.96 ms | 5.23 ms |
+| 物化记录数 / 重复 | — / 0 | 50,000 / 0 |
+| 幂等重放 | 不产生第二条 | 返回同一 schedule，execution 数不增 |
+
+**四类故障演练**（证据位于 `hack/drills/evidence/<drill>/<UTC 时间戳>/`，均校验 4 项不变量 = 0）：
+
+| 演练 | 简历基线 | 本次实测 |
+| --- | --- | --- |
+| 01 Leader 故障切换 | 1.21s 接管；24.3s 回收 | 0.925s 接管；exec_deadline 后 119ms 回收；旧任期循环全停；attempt 1→2 栅栏单调；actor_id 区分前后任 Leader |
+| 02 Worker 强杀 | 5s 租约自注册 | kill 后 4.177s etcd key 过期、4.559s 注册表移除；attempt 1 按 exec_timeout 回收，attempt 2 由存活 Worker 成功 |
+| 03 etcd Raft Leader 故障 | — | 3.664s 选出新 Raft Leader（term 2→3），4.565s 控制面恢复，Scheduler 选主与前后任务执行均正常 |
+| 04 PostgreSQL 主切换 | — | 同步流复制生效后停主库并 `pg_promote` 提升备库；切换 8.460s，停机后 10.057s 恢复产出成功执行；故障时 total/succeeded=6/6，恢复后 12/12，failed=0，不变量 0 |
+
+### 16.3 交付物清单
+
+- 源码：`cmd/`、`internal/`、`api/proto/`、`gen/`、`test/`
+- 部署：`Dockerfile`、`deploy/compose`、`deploy/kustomize`、`deploy/argocd`、`deploy/observability`
+- 演练与压测：`hack/drills`（4 脚本 + `run-all.sh` + `lib.sh` + 证据）、`hack/bench`、`hack/callback-server.py`
+- CI/CD：`.github/workflows/ci.yml`（unit / race / integration / manifests）、`release.yml`（tag → GHCR）
+- 工具：`Makefile`、`scripts/ci/validate_dashboards.py`

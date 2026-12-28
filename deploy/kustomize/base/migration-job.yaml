@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tick-migrate
+  annotations:
+    # Argo CD PreSync hook: runs (and must succeed) before any resource is
+    # synced in the default wave, so the schema is ready before new Pods start.
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "-5"
+  labels:
+    app.kubernetes.io/name: tick-scheduler
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tick-scheduler
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: migrate
+          image: ghcr.io/tokaiteio666/tick-scheduler
+          imagePullPolicy: IfNotPresent
+          command: ["/usr/local/bin/migrate"]
+          envFrom:
+            - configMapRef:
+                name: tick-config
+            - secretRef:
+                name: tick-secrets
+          env:
+            - name: TICK_MIGRATE_TIMEOUT
+              value: "120s"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

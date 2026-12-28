@@ -1,0 +1,115 @@
+groups:
+  - name: tick-scheduler.recording
+    rules:
+      - record: tick:scheduler_materialize_executions:rate1m
+        expr: sum(rate(tick_scheduler_executions_created_total[1m]))
+      - record: tick:scheduler_dispatch_rate:rate1m
+        expr: sum by (result) (rate(tick_scheduler_dispatch_attempts_total[1m]))
+      - record: tick:scheduler_attempt_duration_seconds:p99
+        expr: histogram_quantile(0.99, sum by (le, outcome) (rate(tick_scheduler_attempt_duration_seconds_bucket[5m])))
+
+  - name: tick-scheduler.alerts
+    rules:
+      - alert: TickSchedulerNoLeader
+        expr: sum(tick_scheduler_leader) == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "No tick-scheduler leader"
+          description: "No scheduler instance has held leadership for 30s; materialization, dispatch and recovery are stalled."
+
+      - alert: TickSchedulerLeaderFlapping
+        expr: sum(increase(tick_scheduler_term_changes_total{reason="acquired"}[10m])) > 3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "tick-scheduler leadership is flapping"
+          description: "More than 3 leadership terms were acquired in the last 10 minutes; check etcd latency and leases."
+
+      - alert: TickSchedulerNoWorkers
+        expr: (sum(tick_scheduler_leader) == 1) and on() (sum(tick_scheduler_registry_workers) == 0)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Leader sees zero registered workers"
+          description: "The leader's worker registry has been empty for 1m; executions will pile up as pending."
+
+      - alert: TickSchedulerRegistryResyncSpike
+        expr: sum(increase(tick_scheduler_registry_resync_total[10m])) > 3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker registry resyncing repeatedly"
+          description: "Watch was compacted or broken more than 3 times in 10m; check etcd compaction and network."
+
+      - alert: TickSchedulerReclaimSpike
+        expr: sum by (reason) (increase(tick_scheduler_reclaims_total[5m])) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High rate of reclaimed attempts ({{ $labels.reason }})"
+          description: "More than 10 attempts were reclaimed in 5m with reason {{ $labels.reason }}; check worker health and timeouts."
+
+      - alert: TickSchedulerStaleResults
+        expr: sum(increase(tick_scheduler_stale_results_total[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fencing guard rejected stale worker results"
+          description: "A worker reported a result for an attempt that was already reclaimed or superseded; inspect the ack/exec timeout settings."
+
+      - alert: TickSchedulerDuplicateMaterialization
+        expr: sum(increase(tick_scheduler_materialize_duplicates_total[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Materializer hit a duplicate execution"
+          description: "ON CONFLICT DO NOTHING swallowed a duplicate materialization; the unique constraint held, but investigate overlapping terms."
+
+      - alert: TickSchedulerDispatchErrors
+        expr: sum(increase(tick_scheduler_dispatch_attempts_total{result="error"}[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dispatcher failed to claim executions"
+          description: "The dispatcher could not claim pending executions (database or internal error)."
+
+      - alert: TickSchedulerPendingBacklog
+        expr: sum(tick_scheduler_pending_executions) > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pending executions backlog"
+          description: "More than 1000 executions have been pending for 10m; check workers, timeouts and callback latency."
+
+      - alert: TickSchedulerHighFailureRate
+        expr: sum(increase(tick_scheduler_executions_terminal_total{status="failed"}[10m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Executions terminating as failed"
+          description: "More than 5 executions failed terminally in 10m; check callback targets and retry budgets."
+
+      - alert: TickWorkerLeaseFailures
+        expr: sum by (instance) (increase(tick_worker_lease_keepalive_failures_total[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker lost or failed to renew its etcd lease"
+          description: "Worker {{ $labels.instance }} failed to register or lost its lease in the last 5m."
+
+      - alert: TickWorkerNotRegistered
+        expr: tick_worker_registered == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker is not registered in etcd"
+          description: "Worker {{ $labels.instance }} has been unregistered for 1m; the scheduler will not dispatch to it."

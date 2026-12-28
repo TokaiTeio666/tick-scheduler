@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - ../../../observability
+images:
+  - name: ghcr.io/tokaiteio666/tick-scheduler
+    newTag: v0.1.0
+replicas:
+  - name: tick-scheduler
+    count: 3
+  - name: tick-worker
+    count: 3

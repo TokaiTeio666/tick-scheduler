@@ -1,0 +1,240 @@
+# Local drill stack: 3-node etcd, PostgreSQL primary + streaming replica,
+# callback target, one-shot migration Job, two schedulers and two workers.
+# Every drill script resets this stack (down -v && up --build -d).
+name: tick-drills
+
+x-tick: &tick
+  image: tick-scheduler:${TICK_IMAGE_TAG:-dev}
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+    args:
+      VERSION: ${TICK_IMAGE_TAG:-dev}
+
+services:
+  etcd0:
+    image: quay.io/coreos/etcd:v3.5.17
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd0
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd0:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd0:2380
+      - --initial-cluster=etcd0=http://etcd0:2380,etcd1=http://etcd1:2380,etcd2=http://etcd2:2380
+      - --initial-cluster-token=tick-drill
+      - --initial-cluster-state=new
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  etcd1:
+    image: quay.io/coreos/etcd:v3.5.17
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd1
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd1:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd1:2380
+      - --initial-cluster=etcd0=http://etcd0:2380,etcd1=http://etcd1:2380,etcd2=http://etcd2:2380
+      - --initial-cluster-token=tick-drill
+      - --initial-cluster-state=new
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  etcd2:
+    image: quay.io/coreos/etcd:v3.5.17
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd2
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd2:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd2:2380
+      - --initial-cluster=etcd0=http://etcd0:2380,etcd1=http://etcd1:2380,etcd2=http://etcd2:2380
+      - --initial-cluster-token=tick-drill
+      - --initial-cluster-state=new
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  postgres-primary:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: tick
+      POSTGRES_PASSWORD: tick
+      POSTGRES_DB: tick
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - wal_keep_size=256MB
+      - -c
+      - hot_standby=on
+      # synchronous_commit / synchronous_standby_names are enabled by
+      # hack/drills/04-postgres-primary-switch.sh once the replica is streaming
+      # (enabling them before a standby exists blocks CREATE DATABASE).
+      - -c
+      - hba_file=/pg-init/pg_hba.conf
+    volumes:
+      - ./pg-init/pg_hba.conf:/pg-init/pg_hba.conf:ro
+      - ./pg-init/01-replication.sql:/docker-entrypoint-initdb.d/01-replication.sql:ro
+    ports:
+      - "127.0.0.1:55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tick -d tick"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  postgres-replica:
+    image: postgres:15
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      PRIMARY_HOST: postgres-primary
+      REPL_USER: replicator
+      REPL_PASSWORD: replicator
+    entrypoint: ["/bin/bash", "/pg-scripts/replica-entrypoint.sh"]
+    volumes:
+      - ./pg-init/replica-entrypoint.sh:/pg-scripts/replica-entrypoint.sh:ro
+    ports:
+      - "127.0.0.1:55434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tick -d tick -h 127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+
+  callback:
+    image: python:3.11-slim
+    command: ["python", "/app/callback-server.py", "18080"]
+    environment:
+      SLOW_SECONDS: "30"
+      SLOW_ONCE_SLOW_CALLS: "1"
+    volumes:
+      - ../../hack/callback-server.py:/app/callback-server.py:ro
+    ports:
+      - "127.0.0.1:18080:18080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:18080/stats')"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  migrate:
+    <<: *tick
+    command: ["/usr/local/bin/migrate"]
+    environment:
+      TICK_DATABASE_URL: postgres://tick:tick@postgres-primary:5432,postgres-replica:5432/tick?sslmode=disable&target_session_attrs=read-write&connect_timeout=3
+      TICK_MIGRATE_TIMEOUT: 120s
+    restart: "no"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  scheduler-a:
+    <<: *tick
+    command: ["/usr/local/bin/scheduler"]
+    environment:
+      TICK_INSTANCE_ID: scheduler-a
+      TICK_DATABASE_URL: postgres://tick:tick@postgres-primary:5432,postgres-replica:5432/tick?sslmode=disable&target_session_attrs=read-write&connect_timeout=3
+      TICK_ETCD_ENDPOINTS: etcd0:2379,etcd1:2379,etcd2:2379
+      TICK_ELECTION_TTL: 3s
+      TICK_ACK_TIMEOUT: 2s
+      TICK_MATERIALIZER_INTERVAL: 50ms
+      TICK_DISPATCH_INTERVAL: 20ms
+      TICK_RECOVERY_INTERVAL: 200ms
+      TICK_API_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:18081:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      etcd0:
+        condition: service_healthy
+      etcd1:
+        condition: service_healthy
+      etcd2:
+        condition: service_healthy
+
+  scheduler-b:
+    <<: *tick
+    command: ["/usr/local/bin/scheduler"]
+    environment:
+      TICK_INSTANCE_ID: scheduler-b
+      TICK_DATABASE_URL: postgres://tick:tick@postgres-primary:5432,postgres-replica:5432/tick?sslmode=disable&target_session_attrs=read-write&connect_timeout=3
+      TICK_ETCD_ENDPOINTS: etcd0:2379,etcd1:2379,etcd2:2379
+      TICK_ELECTION_TTL: 3s
+      TICK_ACK_TIMEOUT: 2s
+      TICK_MATERIALIZER_INTERVAL: 50ms
+      TICK_DISPATCH_INTERVAL: 20ms
+      TICK_RECOVERY_INTERVAL: 200ms
+      TICK_API_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:18082:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      etcd0:
+        condition: service_healthy
+      etcd1:
+        condition: service_healthy
+      etcd2:
+        condition: service_healthy
+
+  worker-a:
+    <<: *tick
+    command: ["/usr/local/bin/worker"]
+    environment:
+      TICK_INSTANCE_ID: worker-a
+      TICK_ETCD_ENDPOINTS: etcd0:2379,etcd1:2379,etcd2:2379
+      TICK_WORKER_GRPC_ADDR: ":9091"
+      TICK_WORKER_ADVERTISE_ADDR: worker-a:9091
+      TICK_METRICS_ADDR: ":9090"
+      TICK_WORKER_LEASE_TTL: 5s
+    ports:
+      - "127.0.0.1:19101:9090"
+    depends_on:
+      etcd0:
+        condition: service_healthy
+      etcd1:
+        condition: service_healthy
+      etcd2:
+        condition: service_healthy
+
+  worker-b:
+    <<: *tick
+    command: ["/usr/local/bin/worker"]
+    environment:
+      TICK_INSTANCE_ID: worker-b
+      TICK_ETCD_ENDPOINTS: etcd0:2379,etcd1:2379,etcd2:2379
+      TICK_WORKER_GRPC_ADDR: ":9091"
+      TICK_WORKER_ADVERTISE_ADDR: worker-b:9091
+      TICK_METRICS_ADDR: ":9090"
+      TICK_WORKER_LEASE_TTL: 5s
+    ports:
+      - "127.0.0.1:19102:9090"
+    depends_on:
+      etcd0:
+        condition: service_healthy
+      etcd1:
+        condition: service_healthy
+      etcd2:
+        condition: service_healthy

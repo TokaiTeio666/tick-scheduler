@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tick-scheduler
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TokaiTeio666/tick-scheduler.git
+    targetRevision: main
+    path: deploy/kustomize/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tick-scheduler
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=true
+  # Sync order is encoded in the manifests themselves with sync-wave:
+  #   PreSync hook  : tick-migrate Job (migrations, wave -5)
+  #   wave -1       : Namespace, ConfigMap, Secret
+  #   wave 0        : Services
+  #   wave 1        : Scheduler Deployment + PDB
+  #   wave 2        : Worker Deployment + PDB
+  #   wave 3        : Prometheus rules / Grafana dashboard ConfigMaps
