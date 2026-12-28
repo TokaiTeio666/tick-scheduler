@@ -286,10 +286,10 @@ promtool check config deploy/observability/prometheus/prometheus.yml
 
 ### 发布（`.github/workflows/release.yml`）
 
-推送 `v*` tag → Buildx 构建多阶段 `Dockerfile`（golang:1.27 → alpine，非 root 10001，含 scheduler/worker/migrate）→ 推送 `ghcr.io/tokaiteio666/tick-scheduler:<tag>`（如 `:v0.1.0`）与 `:sha-<7 位短 SHA>`。
+推送 `v*` tag → Buildx 构建多阶段 `Dockerfile`（golang:1.27 → alpine，非 root 10001，含 scheduler/worker/migrate）→ 推送 `ghcr.io/tokaiteio666/tick-scheduler:<tag>`（如 `:v0.1.1`）与 `:sha-<7 位短 SHA>`。
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.1.1 && git push origin v0.1.1
 ```
 
 ### Kustomize / Argo CD
@@ -301,7 +301,7 @@ kustomize build deploy/kustomize/overlays/prod | less
 
 - `base`：Namespace、ConfigMap、Secret（占位符，生产请用 ExternalSecret/SealedSecret 替换）、Service（含 headless `tick-worker` 供 Pod DNS 注册）、Deployment（scheduler/worker，非 root、只读根文件系统、探针）、PDB、迁移 Job。
 - Argo CD 注解：迁移 Job 为 `PreSync` Hook + `sync-wave: "-5"`（先迁移）；scheduler `sync-wave: "1"`；worker `sync-wave: "2"`；可观测性 ConfigMap `sync-wave: "3"`。
-- `overlays/dev`：镜像 tag `dev`，scheduler/worker 各 2 副本；`overlays/prod`：tag `v0.1.0`，各 3 副本。
+- `overlays/dev`：镜像 tag `dev`，scheduler/worker 各 2 副本；`overlays/prod`：tag `v0.1.1`，各 3 副本。
 - `deploy/argocd/application.yaml`：指向 `overlays/prod` 的 Argo CD Application（auto-sync + prune + selfHeal），**仅提供清单与渲染校验，未在真实集群部署**。
 
 ### 生产注意
