@@ -286,7 +286,7 @@ promtool check config deploy/observability/prometheus/prometheus.yml
 
 ### 发布（`.github/workflows/release.yml`）
 
-推送 `v*` tag → Buildx 构建多阶段 `Dockerfile`（golang:1.27 → alpine，非 root 10001，含 scheduler/worker/migrate）→ 推送 `ghcr.io/tokaiteio666/tick-scheduler:<tag>` 与 `:<short-sha>`。
+推送 `v*` tag → Buildx 构建多阶段 `Dockerfile`（golang:1.27 → alpine，非 root 10001，含 scheduler/worker/migrate）→ 推送 `ghcr.io/tokaiteio666/tick-scheduler:<tag>`（如 `:v0.1.0`）与 `:sha-<7 位短 SHA>`。
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
